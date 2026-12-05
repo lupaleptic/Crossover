@@ -509,6 +509,11 @@ function fmtAge(ms) {
   const h = Math.floor(m / 60);
   return h < 48 ? `${h}h ${String(m % 60).padStart(2, '0')}m` : `${Math.floor(h / 24)}d ${h % 24}h`;
 }
+function fmtAgeFull(ms) {
+  const t = Math.floor(ms / 1000), d = Math.floor(t / 86400), h = Math.floor(t / 3600) % 24, m = Math.floor(t / 60) % 60, sec = t % 60;
+  const p2 = x => String(x).padStart(2, '0');
+  return d ? `${d}d ${h}h ${p2(m)}m ${p2(sec)}s` : h ? `${h}h ${p2(m)}m ${p2(sec)}s` : `${m}m ${p2(sec)}s`;
+}
 const pct = v => (v >= 0 ? '+' : '') + v.toFixed(2) + '%';
 const cls = v => v == null || isNaN(v) || Math.abs(v) < 0.005 ? 'mute' : v > 0 ? 'up-t' : 'dn-t';
 
@@ -542,7 +547,7 @@ function render() {
 /* ---------- timers ---------- */
 setInterval(() => {
   const now = Date.now();
-  for (const p of document.querySelectorAll('[data-since]')) p.textContent = p.dataset.pre + fmtAge(now - +p.dataset.since);
+  for (const p of document.querySelectorAll('[data-since]')) p.textContent = p.dataset.pre + (p.dataset.full ? fmtAgeFull : fmtAge)(now - +p.dataset.since);
   const live = $('live');
   if (scanning) { live.classList.remove('off'); $('liveTxt').textContent = `Scanning ${tf}…`; }
   else if (nextAt) { live.classList.remove('off'); $('liveTxt').textContent = `Live · ${tf} · next scan ${Math.max(0, Math.ceil((nextAt - now) / 1000))}s`; }
@@ -600,15 +605,11 @@ function paintDetail() {
   $d('dPrice').textContent = fmtNum(price);
   $d('dPrice').className = '';
   const rows = [
-    ['Signal', 'now', `<b class="${col}">${word(st)}</b>`],
-    ['In for', a.known ? '' : 'over the loaded candles', `<b data-since="${a.since}" data-pre="${a.known ? '' : '> '}">${a.known ? '' : '&gt; '}${fmtAge(now - a.since)}</b>`],
-    ['Crossed', a.known ? new Date(+a.k[a.i][0]).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' }) : '', `<b class="${col}">${st === 'up' ? 'Up ↑' : st === 'dn' ? 'Down ↓' : '–'}</b>`],
-    ['Price', 'now', `<b>${esc(fmtNum(price))}</b>`],
-    ['Price', 'at cross', `<b>${a.known ? esc(fmtNum(crossPx)) : '–'}</b>`],
-    ['24h change', '', `<b class="${cls(s.chg)}">${s.chg == null ? '–' : pct(s.chg)}</b>`],
+    ['Crossed', a.known ? new Date(+a.k[a.i][0]).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' }) : '', `<b class="${col}">${st === 'up' ? 'Up ↑' : st === 'dn' ? 'Down ↓' : 'Mixed'}</b>`],
+    ['In for', '', `<b data-since="${a.since}" data-full="1" data-pre="${a.known ? '' : '> '}">${a.known ? '' : '&gt; '}${fmtAgeFull(now - a.since)}</b>`],
     ['Since cross', '', `<b class="${a.known ? cls(a.sinceChg) : 'mute'}">${a.known ? pct(a.sinceChg) : '–'}</b>`],
     ['Best move', 'since cross', `<b class="${a.known ? cls(best) : 'mute'}">${a.known ? pct(best) : '–'}</b>`],
-    ['Last signal', prevOk ? word(prevState).toLowerCase() + ' run' : '', `<b class="${prevOk ? cls(prevChg) : 'mute'}">${prevOk ? pct(prevChg) : '–'}</b>`],
+    ['Last signal', prevOk ? (prevState === 'up' ? 'up' : prevState === 'dn' ? 'down' : 'mixed') + ' run' : '', `<b class="${prevOk ? cls(prevChg) : 'mute'}">${prevOk ? pct(prevChg) : '–'}</b>`],
   ];
   $d('dList').innerHTML = rows.map(([n, q, v]) => `<div><span>${esc(n)}${q ? `<em>${esc(q)}</em>` : ''}</span>${v}</div>`).join('');
   // chart window: from just before the cross to now (max 80 candles, min 14)
