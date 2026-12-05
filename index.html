@@ -49,6 +49,9 @@ button{cursor:pointer}
 .ib label{display:flex;align-items:center;justify-content:space-between;gap:10px;font-size:13px;color:#c9c9cf}
 .ib input[type=number]{width:72px;height:32px;padding:0 9px;border-radius:7px;background:var(--panel2);border:1px solid var(--line2);font:500 14px var(--mono);text-align:right}
 .ib input[type=number]:focus{border-color:var(--ember);outline:0}
+.ib.sub{padding:0 10px 10px 40px;gap:2px}
+.si{display:flex;align-items:center;justify-content:space-between;height:34px;font-size:13.5px;color:var(--mute)}
+.si em{font-style:normal;font-size:10.5px;font-weight:600;letter-spacing:.04em;padding:2px 7px;border-radius:5px;background:var(--panel2);border:1px solid var(--line2);color:var(--dim)}
 .ib .acts{display:flex;gap:14px}
 .lnk{border:0;background:none;padding:0;font-size:12.5px;color:var(--mute);text-decoration:underline;text-underline-offset:3px}
 .lnk:hover{color:var(--ink)}.lnk.rm:hover{color:var(--red)}
@@ -162,6 +165,7 @@ button{cursor:pointer}
       </button>
       <div class="addl" id="addList" hidden></div>
     </div>
+    <div class="sp"></div>
     <div class="sec">
       <div class="it" id="genIt">
         <button class="ih" id="genBtn" aria-expanded="false">
@@ -169,15 +173,13 @@ button{cursor:pointer}
           <span class="lb">Settings</span>
           <svg class="ch" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="m6 9 6 6 6-6"/></svg>
         </button>
-        <div class="ib" id="genBody" hidden>
-          <label>"Just crossed" within (min) <input id="freshMin" type="number" min="1" max="1440" value="15"></label>
-          <label>Use live (unclosed) candle <input id="live2" class="tog" type="checkbox"></label>
-          <p class="hint">Off = a cross counts only after the candle closes, so signals don't flicker.</p>
-          <label>Auto-refresh every 60s <input id="auto" class="tog" type="checkbox" checked></label>
+        <div class="ib sub" id="genBody" hidden>
+          <span class="si">Profile<em>Soon</em></span>
+          <span class="si">Password<em>Soon</em></span>
+          <span class="si">Subscription<em>Soon</em></span>
         </div>
       </div>
     </div>
-    <div class="sp"></div>
     <div class="sfoot off" id="live"><span class="dotl"></span><span id="liveTxt">Connecting…</span></div>
   </aside>
 
@@ -319,13 +321,10 @@ try {
   if (Array.isArray(s.sel) && s.sel.length && s.sel.every(x => SIGS[x])) sel = s.sel;
   if (TFS.includes(s.tf)) tf = s.tf;
   if (s.params) for (const id of ORDER) Object.assign(params[id], s.params[id] || {});
-  for (const k of ['freshMin','show']) if (s[k] != null) $(k).value = s[k];
-  if (s.live != null) $('live2').checked = s.live;
-  if (s.auto != null) $('auto').checked = s.auto;
+  if (s.show != null) $('show').value = s.show;
 } catch (e) {}
 function save() {
-  try { localStorage.setItem('crossover5', JSON.stringify({ sel, tf, params, freshMin: $('freshMin').value,
-    show: $('show').value, live: $('live2').checked, auto: $('auto').checked })); } catch (e) {}
+  try { localStorage.setItem('crossover5', JSON.stringify({ sel, tf, params, show: $('show').value })); } catch (e) {}
 }
 
 /* ---------- sidebar ---------- */
@@ -385,14 +384,14 @@ async function scan() {
   }
   setTimeout(() => $('pbar').style.width = '0', 600);
   scanning = false; $('go').disabled = false; $('go').classList.remove('spin');
-  nextAt = $('auto').checked ? Date.now() + 60000 : 0;
+  nextAt = Date.now() + 60000;
   render();
   if (myTf !== tf) scan();
 }
 
 // Recompute every coin's signal from cached candles (instant; no network)
 function compute() {
-  const now = Date.now(), live = $('live2').checked;
+  const now = Date.now(), live = false; // closed candles only
   results = [];
   for (const s of cache) {
     let k = s.kl;
@@ -424,7 +423,7 @@ const pct = v => (v >= 0 ? '+' : '') + v.toFixed(2) + '%';
 const cls = v => v == null || isNaN(v) ? 'mute' : v >= 0 ? 'up-t' : 'dn-t';
 
 function render() {
-  const now = Date.now(), freshMin = +$('freshMin').value || 15, freshMs = freshMin * 60000;
+  const now = Date.now(), freshMin = 15, freshMs = freshMin * 60000;
   const show = $('show').value, q = $('q').value.trim().toUpperCase();
   let up = 0, dn = 0, fresh = 0;
   const all = results.map(r => {
@@ -461,8 +460,7 @@ setInterval(() => {
 setInterval(render, 30000);
 function setAuto() {
   clearInterval(autoTimer); nextAt = 0;
-  if ($('auto').checked) { autoTimer = setInterval(scan, 60000); nextAt = Date.now() + 60000; }
-  save();
+  autoTimer = setInterval(scan, 60000); nextAt = Date.now() + 60000;
 }
 
 const update = () => { save(); paintSide(); compute(); render(); };
@@ -507,9 +505,7 @@ document.querySelectorAll('.stat').forEach(b => b.addEventListener('click', () =
   $('show').value = $('show').value === b.dataset.f ? 'all' : b.dataset.f; save(); render();
 }));
 $('go').addEventListener('click', scan);
-$('auto').addEventListener('change', setAuto);
-$('live2').addEventListener('change', update);
-for (const id of ['show','freshMin']) $(id).addEventListener('change', () => { save(); render(); });
+$('show').addEventListener('change', () => { save(); render(); });
 $('q').addEventListener('input', render);
 
 paintSide(); paintTf(); setAuto(); scan();
