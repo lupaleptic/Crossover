@@ -2,6 +2,15 @@
 <html lang="en">
 <head>
 <meta charset="utf-8">
+<meta name="build" content="b3">
+<script>
+// fetch a fresh copy; if it is a newer build than this one, refresh into it
+if (location.protocol.startsWith('http')) fetch(location.pathname, { cache: 'reload' }).then(r => r.text()).then(t => {
+  const m = t.match(/<meta name="build" content="([^"]+)"/), cur = document.querySelector('meta[name=build]').content;
+  if (m && m[1] !== cur && sessionStorage.getItem('reloadedTo') !== m[1]) { sessionStorage.setItem('reloadedTo', m[1]); location.reload(); }
+}).catch(() => {});
+</script>
+
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Crossover · Illustration lab</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
