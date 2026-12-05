@@ -2,7 +2,7 @@
 <html lang="en">
 <head>
 <meta charset="utf-8">
-<meta name="build" content="h4">
+<meta name="build" content="h5">
 <script>
 if (location.protocol.startsWith('http')) fetch(location.pathname, { cache: 'reload' }).then(r => r.text()).then(t => {
   const m = t.match(/<meta name="build" content="([^"]+)"/), cur = document.querySelector('meta[name=build]').content;
@@ -489,17 +489,32 @@ const paintCovers = () => covers.forEach(([id, s]) => drawCover(document.getElem
 paintCovers(); let rz; addEventListener('resize', () => { clearTimeout(rz); rz = setTimeout(paintCovers, 200); });
 document.fonts && document.fonts.ready.then(() => {});
 
-/* ---------- chart close-up (used inside the app mock) ---------- */
-ANIM.chart = (el, W = 600, H = 420) => {
-  el.innerHTML = `<div class="cx"><div class="h" data-h>Bullish since the cross</div><div class="kv"><div><small>Since cross</small><b data-s>+0.00%</b></div><div style="text-align:right"><small>Price</small><b data-p>0</b></div></div></div>`;
-  const cx = el.firstChild, s = svgEl(W, H); s.setAttribute('preserveAspectRatio', 'none'); cx.appendChild(s);
+/* smooth curve through points (Catmull-Rom as cubic Béziers); pts are [x, y] */
+const smoothD = (p, move = true) => {
+  if (!p.length) return '';
+  const f = q => q[0].toFixed(1) + ' ' + q[1].toFixed(1);
+  let d = (move ? 'M' : 'L') + f(p[0]);
+  for (let i = 0; i < p.length - 1; i++) {
+    const p0 = p[i - 1] || p[i], p1 = p[i], p2 = p[i + 1], p3 = p[i + 2] || p2;
+    d += `C${(p1[0] + (p2[0] - p0[0]) / 6).toFixed(1)} ${(p1[1] + (p2[1] - p0[1]) / 6).toFixed(1)} ${(p2[0] - (p3[0] - p1[0]) / 6).toFixed(1)} ${(p2[1] - (p3[1] - p1[1]) / 6).toFixed(1)} ${f(p2)}`;
+  }
+  return d;
+};
+
+/* ---------- smooth wave chart: EMA 5 against the BB mid, sliding with endpoints pinned right ---------- */
+ANIM.chart = (el, opt = {}) => {
+  const big = !!opt.big;
+  el.innerHTML = `<div class="${big ? 'lc' : 'cx'}"><div class="h" data-h>Bullish since the cross</div><div class="kv"><div><small>Since cross</small><b data-s>+0.00%</b></div><div style="text-align:right"><small>Price</small><b data-p>0</b></div></div><svg></svg>${big ? '<div class="lg"><span><i></i>EMA 5</span><span><i class="ds"></i>BB mid</span></div>' : ''}</div>`;
+  const cx = el.firstChild, s = cx.querySelector('svg'); let W = opt.W || 600, H = opt.H || 420;
+  if (!big) { s.setAttribute('viewBox', `0 0 ${W} ${H}`); s.setAttribute('preserveAspectRatio', 'none'); }
   const N = 46, STEP = 900, P = [], E = [], M = []; let px = 64000, t0 = 0, ph = 0;
   const step = () => { ph += .19; px *= 1 + Math.sin(ph) * .0042 + (rnd() - .5) * .0024; return px; };
   const ema = (prev, v) => prev + (v - prev) * (2 / 6);
   for (let i = 0; i < 80; i++) { const v = step(); P.push(v); E.push(E.length ? ema(E[E.length - 1], v) : v); M.push(P.slice(-20).reduce((a, b) => a + b, 0) / Math.min(20, P.length)); }
   let next = step(), lo = 0, hi = 0, crossPx = P[P.length - 1], side = E[E.length - 1] > M[M.length - 1];
-  const qs = q => cx.querySelector(q);
+  const qs = q => cx.querySelector(q), uid = 'w' + Math.floor(rnd() * 1e6);
   return now => {
+    if (big) { W = s.clientWidth; H = s.clientHeight; if (!W || !H) return; s.setAttribute('viewBox', `0 0 ${W} ${H}`); }
     if (!t0) t0 = now;
     let p = (now - t0) / STEP;
     if (p >= 1) {
@@ -510,19 +525,20 @@ ANIM.chart = (el, W = 600, H = 420) => {
     const k = P.length - 1, e = eio(p);
     const lv = P[k] + (next - P[k]) * e, le = E[k] + (ema(E[k], next) - E[k]) * e;
     const lm = M[k] + ((P.slice(-19).reduce((a, b) => a + b, 0) + next) / 20 - M[k]) * e;
-    const A = [], B = [];
-    for (let j = 0; j <= N; j++) { const i = k - N + j; A.push([W - 14 - (N - j + p) * (W - 28) / N, E[i]]); B.push([W - 14 - (N - j + p) * (W - 28) / N, M[i]]); }
-    A.push([W - 14, le]); B.push([W - 14, lm]);
+    const ex = big ? 10 : 14, A = [], B = [];
+    for (let j = 0; j <= N; j++) { const i = k - N + j, x = W - ex - (N - j + p) * (W - ex * 2) / N; A.push([x, E[i]]); B.push([x, M[i]]); }
+    A.push([W - ex, le]); B.push([W - ex, lm]);
     const vals = [...A, ...B].map(q => q[1]); let tl = Math.min(...vals), th = Math.max(...vals); const pad = (th - tl) * .12; tl -= pad; th += pad;
     if (!lo) { lo = tl; hi = th; } lo += (tl - lo) * .06; hi += (th - hi) * .06;
-    const Y = v => 8 + (1 - (v - lo) / (hi - lo)) * (H - 16);
-    const pts = a => a.map(q => [Math.max(0, q[0]), Y(q[1])]);
-    const pa = pts(A), pb = pts(B), f = q => q[0].toFixed(1) + ' ' + q[1].toFixed(1);
-    const path = a => a.map((q, i) => (i ? 'L' : 'M') + f(q)).join('');
-    s.innerHTML = `<defs><pattern id="hh" width="7" height="7" patternUnits="userSpaceOnUse" patternTransform="rotate(45)"><line x1="0" y1="0" x2="0" y2="7" stroke="#2e2e2e"/></pattern></defs>
-      <path d="${path(pa)}L${[...pb].reverse().map(f).join('L')}Z" fill="url(#hh)"/>
-      <path d="${path(pb)}" fill="none" stroke="#8a8a8a" stroke-width="1.5" stroke-dasharray="3 3" vector-effect="non-scaling-stroke"/>
-      <path d="${path(pa)}" fill="none" stroke="#fff" stroke-width="2" stroke-linejoin="round" vector-effect="non-scaling-stroke"/>`;
+    const Y = big ? v => 10 + (1 - (v - lo) / (hi - lo)) * (H - 20) : v => 8 + (1 - (v - lo) / (hi - lo)) * (H - 16);
+    const pa = A.map(q => [q[0], Y(q[1])]), pb = B.map(q => [q[0], Y(q[1])]), ea = pa[pa.length - 1], eb = pb[pb.length - 1];
+    const ns = big ? '' : ' vector-effect="non-scaling-stroke"';
+    s.innerHTML = `<defs><pattern id="${uid}" width="7" height="7" patternUnits="userSpaceOnUse" patternTransform="rotate(45)"><line x1="0" y1="0" x2="0" y2="7" stroke="#2e2e2e"/></pattern><clipPath id="${uid}c"><rect x="${ex}" y="0" width="${W}" height="${H}"/></clipPath></defs>
+      ${big ? `<line x1="${ex}" x2="${W - ex}" y1="${(H * .33).toFixed(1)}" y2="${(H * .33).toFixed(1)}" stroke="#1e1e1e" stroke-dasharray="1 5"/><line x1="${ex}" x2="${W - ex}" y1="${(H * .66).toFixed(1)}" y2="${(H * .66).toFixed(1)}" stroke="#1e1e1e" stroke-dasharray="1 5"/>` : ''}
+      <g clip-path="url(#${uid}c)"><path d="${smoothD(pa)}${smoothD([...pb].reverse(), false)}Z" fill="url(#${uid})"/>
+      <path d="${smoothD(pb)}" fill="none" stroke="#8a8a8a" stroke-width="1.5" stroke-dasharray="3 3"${ns}/>
+      <path d="${smoothD(pa)}" fill="none" stroke="#fff" stroke-width="2" stroke-linejoin="round"${ns}/></g>
+      ${big ? `<circle cx="${eb[0].toFixed(1)}" cy="${eb[1].toFixed(1)}" r="4" fill="#8a8a8a"/><circle cx="${ea[0].toFixed(1)}" cy="${ea[1].toFixed(1)}" r="6" fill="#fff"/>` : ''}`;
     const sc = (lv - crossPx) / crossPx * 100;
     qs('[data-h]').textContent = side ? 'Bullish since the cross' : 'Bearish since the cross';
     const sb = qs('[data-s]'); sb.textContent = pct(sc); sb.className = sc >= 0 ? 'up-t' : 'dn-t';
@@ -580,7 +596,7 @@ ANIM.chart = (el, W = 600, H = 420) => {
   det.innerHTML = `<div class="in"><div class="top"><span id="dTop">EMA × BB · 15m</span><span style="display:flex;gap:16px;align-items:center">Open on Binance ↗<span class="x" id="dX">✕</span></span></div><div class="chb" id="dChart"></div>
     <div class="sd"><h5>Signal details</h5><div>Crossed<em id="dAt" style="margin-right:auto">07:30</em><span id="dDir"></span></div><div>In for<span id="dFor"></span></div><div>Since cross<span id="dSc"></span></div><div>Best move<em style="margin-right:auto">since cross</em><span id="dBest"></span></div><div>Last signal<em style="margin-right:auto">prior run</em><span class="up-t">+6.79%</span></div></div></div>`;
   $('mRows').appendChild(det);
-  const chartFrame = ANIM.chart(det.querySelector('#dChart'), 640, 170);
+  const chartFrame = ANIM.chart(det.querySelector('#dChart'), { W: 640, H: 170 });
   let open = null, best = 0;
 
   const paint = () => {
@@ -780,70 +796,8 @@ ANIM.timer = el => {
   return now => { if (!start) start = now; const s = base + Math.floor((now - start) / 1000); if (s !== lastS) { lastS = s; roll(b, ageFull(s)); } };
 };
 
-/* ---------- 02 · live chart: EMA 5 against the BB mid, moving like the app's chart ---------- */
-ANIM.since = el => {
-  el.innerHTML = `<div class="lc"><div class="h" data-h>Bullish since the cross</div><div class="kv"><div><small>Since cross</small><b data-s>+0.00%</b></div><div style="text-align:right"><small>Price</small><b data-p>0</b></div></div><svg></svg><div class="lg"><span><i></i>EMA 5</span><span><i class="ds"></i>BB mid</span></div></div>`;
-  const svg = el.querySelector('svg'), q = x => el.querySelector(x), r = seeded(42);
-  const gauss = () => { let u = 0; while (!u) u = r(); return Math.sqrt(-2 * Math.log(u)) * Math.cos(6.283 * r()); };
-  // a price that walks like a real one: regimes of drift plus noise, ticking inside each candle
-  const TPC = 10, TICK = 500, C = []; let px = 66000, drift = 0, regime = 0, t = 0, ticks = 0;
-  const nextDrift = () => { if (--regime <= 0) { regime = 10 + Math.floor(r() * 22); drift = (r() - .5) * .0035; } };
-  const move = () => { px *= Math.exp(drift / TPC + gauss() * .0011); return px; };
-  for (let i = 0; i < 140; i++) { nextDrift(); for (let j = 0; j < TPC; j++) move(); C.push({ t: t++, c: px }); }
-  C.push({ t: t++, c: px });
-  const tw = (elm, to, fmt) => { cancelAnimationFrame(elm._r); const from = elm._v; elm._v = to; if (from === undefined) { elm.textContent = fmt(to); return; }
-    const s0 = performance.now(); const f = n => { const k = Math.min(1, (n - s0) / 450); elm.textContent = fmt(from + (to - from) * eout(k)); if (k < 1) elm._r = requestAnimationFrame(f); }; elm._r = requestAnimationFrame(f); };
-  let show = null, plan = null, a0 = 0, last = 0;
-  const target = () => {
-    const W = svg.clientWidth, H = svg.clientHeight; svg.setAttribute('viewBox', `0 0 ${W} ${H}`);
-    const c = C.map(x => x.c), A = [], B = []; let e = c[0];
-    for (let i = 0; i < c.length; i++) { e += (c[i] - e) * 2 / 6; A.push(e); B.push(i >= 19 ? c.slice(i - 19, i + 1).reduce((x, y) => x + y, 0) / 20 : NaN); }
-    const n = c.length; let ci = 20; for (let i = n - 1; i > 20; i--) if ((A[i] > B[i]) !== (A[i - 1] > B[i - 1])) { ci = i; break; }
-    const side = A[n - 1] > B[n - 1], crossPx = c[ci];
-    // the app's window: from just before the cross to now
-    let from = Math.max(0, ci - 1); from = Math.min(from, n - 24); from = Math.max(from, n - 80, 20);
-    const sA = A.slice(from), sB = B.slice(from), T = C.slice(from).map(x => x.t), m = sA.length;
-    const vals = [...sA, ...sB]; let lo = Math.min(...vals), hi = Math.max(...vals); const pad = (hi - lo || 1) * .08; lo -= pad; hi += pad;
-    const X = i => 8 + i / (m - 1) * (W - 16), Y = v => 6 + (1 - (v - lo) / (hi - lo)) * (H - 26);
-    q('[data-h]').textContent = `${side ? 'Bullish' : 'Bearish'} since the cross`;
-    const sc = (px - crossPx) / crossPx * 100, sb = q('[data-s]'); tw(sb, sc, pct); sb.className = sc >= 0 ? 'up-t' : 'dn-t';
-    tw(q('[data-p]'), px, v => v.toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 }));
-    return { a: sA.map((v, i) => [T[i], X(i), Y(v)]), b: sB.map((v, i) => [T[i], X(i), Y(v)]), W, H };
-  };
-  const retarget = now => {
-    const tg = target();
-    if (!show || show.W !== tg.W || show.H !== tg.H) { show = tg; plan = null; return; }
-    const mk = l => { const old = show[l], at = new Map(old.map(p => [p[0], p])), end = old[old.length - 1];
-      const items = tg[l].map(p => { const s0 = at.get(p[0]) || end || p; return [p[0], s0[1], s0[2], p[1], p[2]]; });
-      const common = tg[l].find(p => at.has(p[0])), dx = common ? common[1] - at.get(common[0])[1] : 0, first = tg[l][0][0];
-      return { items, gone: old.filter(p => p[0] < first).map(p => [p[0], p[1], p[2], p[1] + dx, p[2]]) }; };
-    plan = { a: mk('a'), b: mk('b'), W: tg.W, H: tg.H }; a0 = now;
-  };
-  const draw = (pa, pb, W, H) => {
-    const f = p => p[1].toFixed(1) + ' ' + p[2].toFixed(1), path = p => p.map((x, i) => (i ? 'L' : 'M') + f(x)).join('');
-    const base = H - 20, ea = pa[pa.length - 1], eb = pb[pb.length - 1];
-    svg.innerHTML = `<defs><pattern id="lch" width="7" height="7" patternUnits="userSpaceOnUse" patternTransform="rotate(45)"><line x1="0" y1="0" x2="0" y2="7" stroke="#3a3a3a"/></pattern><clipPath id="lcc"><rect x="8" y="0" width="${W}" height="${H}"/></clipPath></defs>
-      <line x1="8" x2="${W - 8}" y1="${(base * .34).toFixed(1)}" y2="${(base * .34).toFixed(1)}" stroke="#262626" stroke-dasharray="1 5"/><line x1="8" x2="${W - 8}" y1="${(base * .67).toFixed(1)}" y2="${(base * .67).toFixed(1)}" stroke="#262626" stroke-dasharray="1 5"/>
-      <g clip-path="url(#lcc)"><path d="${path(pa)}L${[...pb].reverse().map(f).join('L')}Z" fill="url(#lch)" fill-rule="evenodd"/>
-      <path d="${path(pb)}" fill="none" stroke="#8a8a8a" stroke-width="1.5" stroke-dasharray="3 3"/><path d="${path(pa)}" fill="none" stroke="#f2f2f2" stroke-width="2" stroke-linejoin="round"/>
-      <circle cx="${eb[1].toFixed(1)}" cy="${eb[2].toFixed(1)}" r="3.5" fill="#8a8a8a"/><circle cx="${ea[1].toFixed(1)}" cy="${ea[2].toFixed(1)}" r="5" fill="#f2f2f2"/></g>`;
-  };
-  return now => {
-    if (!svg.clientWidth) return;
-    if (!show || now - last >= TICK) {
-      last = now; move(); C[C.length - 1].c = px;
-      if (++ticks >= TPC) { ticks = 0; nextDrift(); C.push({ t: t++, c: px }); if (C.length > 220) C.shift(); }
-      retarget(now);
-    }
-    if (plan) {
-      const k = Math.min(1, (now - a0) / 450), e = eout(k), lerp = arr => arr.map(p => [p[0], p[1] + (p[3] - p[1]) * e, p[2] + (p[4] - p[2]) * e]);
-      const ia = lerp(plan.a.items), ib = lerp(plan.b.items);
-      show = { a: ia, b: ib, W: plan.W, H: plan.H };
-      draw(k < 1 ? [...lerp(plan.a.gone), ...ia] : ia, k < 1 ? [...lerp(plan.b.gone), ...ib] : ib, plan.W, plan.H);
-      if (k >= 1) plan = null;
-    } else if (show && !svg.innerHTML) draw(show.a, show.b, show.W, show.H);
-  };
-};
+/* ---------- 02 · since cross: the smooth wave chart, full size ---------- */
+ANIM.since = el => ANIM.chart(el, { big: true });
 
 /* ---------- 03 · crossovers agree one by one ---------- */
 ANIM.agree = el => {

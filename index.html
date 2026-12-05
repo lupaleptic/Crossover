@@ -2,7 +2,7 @@
 <html lang="en">
 <head>
 <meta charset="utf-8">
-<meta name="build" content="b16">
+<meta name="build" content="b17">
 <script>
 // fetch a fresh copy; if it is a newer build than this one, refresh into it
 if (location.protocol.startsWith('http')) fetch(location.pathname, { cache: 'reload' }).then(r => r.text()).then(t => {
@@ -971,9 +971,19 @@ function drawChart(snap) {
   cAnim = requestAnimationFrame(step);
 }
 function svgChart(svg, W, H, pa, pb) {
-  const f = q => q[1].toFixed(1) + ' ' + q[2].toFixed(1);
-  const path = p => p.map((q, i) => (i ? 'L' : 'M') + f(q)).join('');
-  const area = pa.length && pb.length ? path(pa) + 'L' + [...pb].reverse().map(f).join('L') + 'Z' : '';
+  // smooth curve through the points (Catmull-Rom as cubic Béziers)
+  const smooth = (p, move = true) => {
+    if (!p.length) return '';
+    const f = q => q[1].toFixed(1) + ' ' + q[2].toFixed(1);
+    let d = (move ? 'M' : 'L') + f(p[0]);
+    for (let i = 0; i < p.length - 1; i++) {
+      const p0 = p[i - 1] || p[i], p1 = p[i], p2 = p[i + 1], p3 = p[i + 2] || p2;
+      d += `C${(p1[1] + (p2[1] - p0[1]) / 6).toFixed(1)} ${(p1[2] + (p2[2] - p0[2]) / 6).toFixed(1)} ${(p2[1] - (p3[1] - p1[1]) / 6).toFixed(1)} ${(p2[2] - (p3[2] - p1[2]) / 6).toFixed(1)} ${f(p2)}`;
+    }
+    return d;
+  };
+  const path = p => smooth(p);
+  const area = pa.length && pb.length ? smooth(pa) + smooth([...pb].reverse(), false) + 'Z' : '';
   const base = H - 20, ea = pa[pa.length - 1], eb = pb[pb.length - 1];
   svg.innerHTML = `<defs><pattern id="hatch" width="7" height="7" patternUnits="userSpaceOnUse" patternTransform="rotate(45)"><line x1="0" y1="0" x2="0" y2="7" stroke="#3a3a3a" stroke-width="1"/></pattern>
     <clipPath id="cclip"><rect x="8" y="0" width="${W}" height="${H}"/></clipPath></defs>
