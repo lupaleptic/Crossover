@@ -2,7 +2,7 @@
 <html lang="en">
 <head>
 <meta charset="utf-8">
-<meta name="build" content="b10">
+<meta name="build" content="b11">
 <script>
 // fetch a fresh copy; if it is a newer build than this one, refresh into it
 if (location.protocol.startsWith('http')) fetch(location.pathname, { cache: 'reload' }).then(r => r.text()).then(t => {
@@ -38,7 +38,7 @@ body{margin:0;color:var(--ink);font-feature-settings:'tnum' 1,'cv11' 1;font:14px
 button,input,select{font:inherit;color:inherit;border:0}
 button{cursor:pointer}
 :focus-visible{outline:2px solid var(--ember);outline-offset:2px}
-.app{display:grid;grid-template-columns:304px minmax(0,1fr);min-height:100vh}
+.app{display:grid;grid-template-columns:280px minmax(0,1fr);min-height:100vh}
 
 /* Sidebar */
 .side{position:sticky;top:0;height:100vh;overflow-y:auto;display:flex;flex-direction:column;gap:6px;padding:0 12px 12px;background:var(--l0)}
@@ -76,14 +76,15 @@ button{cursor:pointer}
 .addl .ih{height:40px;font-size:14px;color:#c9c9cf}
 .addl .none{padding:10px;color:var(--mute);font-size:13px}
 .sp{flex:1}
-.tiles{display:grid;grid-template-columns:1fr 1fr;gap:8px}
-.tile{position:relative;display:flex;flex-direction:column;border-radius:0;background:var(--l1);text-align:left;overflow:hidden;transition:background .2s}
-.tile:hover{background:var(--l2)}
+.tiles{display:grid;grid-auto-flow:column;grid-auto-columns:minmax(104px,1fr);gap:8px;overflow-x:auto;scrollbar-width:none;margin-bottom:10px}
+.tiles::-webkit-scrollbar{display:none}
+.tile{position:relative;display:flex;flex-direction:column;border-radius:0;background:var(--l2);text-align:left;overflow:hidden;transition:background .2s}
+.tile:hover{background:var(--l3)}
 .tile svg{display:block;width:100%;aspect-ratio:1/1}
 .tile svg *{vector-effect:non-scaling-stroke}
-.tile b{font-weight:400;font-size:12.5px;line-height:1.3;color:var(--mute);padding:4px 14px 16px;transition:color .2s}
+.tile b{font-weight:400;font-size:12px;line-height:1.3;color:var(--mute);padding:2px 12px 14px;min-height:calc(2.6em + 16px);transition:color .2s}
 .tile[aria-pressed=true] b{color:var(--ink)}
-.tile .on{position:absolute;top:14px;right:14px;width:7px;height:7px;border-radius:50%;background:var(--green);transform:scale(0);transition:transform .25s cubic-bezier(.3,1.6,.5,1)}
+.tile .on{position:absolute;top:12px;right:12px;width:7px;height:7px;border-radius:50%;background:var(--green);transform:scale(0);transition:transform .25s cubic-bezier(.3,1.6,.5,1)}
 .tile[aria-pressed=true] .on{transform:scale(1)}
 .sech.adj{margin-top:10px}
 .sfoot{display:flex;align-items:center;gap:10px;padding:12px;border-radius:0;background:var(--l1);font-size:12.5px;color:var(--mute)}
@@ -261,9 +262,7 @@ button{cursor:pointer}
       Crossover
     </div>
     <div class="sec">
-      <div class="sech"><span>Crossovers</span><span id="agree"></span></div>
-      <div class="tiles" id="tiles"></div>
-      <div class="sech adj"><span>Adjust</span></div>
+      <div class="sech"><span>Active crossovers</span><span id="agree"></span></div>
       <div id="active"></div>
     </div>
     <div class="sp"></div>
@@ -295,6 +294,7 @@ button{cursor:pointer}
           <span>Scan</span>
         </button>
       </div>
+      <div class="tiles" id="tiles"></div>
       <section class="stats">
         <button class="stat" data-f="up"><small><i style="background:var(--green)"></i>Bullish</small><b id="sUp">–</b></button>
         <button class="stat" data-f="dn"><small><i style="background:var(--red)"></i>Bearish</small><b id="sDn">–</b></button>
@@ -601,7 +601,7 @@ for (const D of DEFS) {
       <path class="lit" d="${pd(pts)}" fill="none" stroke="${G.ink}" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" pathLength="1"/>
     </g>
     <circle class="ring" cx="${cx}" cy="${cy.toFixed(1)}" r="9" fill="none" stroke="${G.g}" stroke-width="1.25" stroke-opacity="0"/>
-    <circle class="node" cx="${cx}" cy="${cy.toFixed(1)}" r="7" fill="#2a2a2a"/></svg><b>${esc(SIGS[D.id].label(params[D.id]))}</b>`;
+    <circle class="node" cx="${cx}" cy="${cy.toFixed(1)}" r="7" fill="#2a2a2a"/></svg><b>${esc(SIGS[D.id].label(params[D.id])).replace('K × D', 'K\u00a0×\u00a0D')}</b>`;
   tiles.appendChild(t);
   D.el = { lit: t.querySelector('.lit'), ring: t.querySelector('.ring'), node: t.querySelector('.node') };
   D.offset = Math.random() * CC; D.fired = -1;
