@@ -1,0 +1,150 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Crossover · Illustration lab</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400&display=swap" rel="stylesheet">
+<style>
+:root{--l0:#070707;--l1:#0e0e0e;--ink:#f2f2f2;--mute:#8a8a8a;--dim:#565656;--green:#3ddc97;--red:#ff5c5c}
+*{box-sizing:border-box;margin:0}
+body{background:var(--l0);color:var(--ink);font:400 15px/1.5 Inter,system-ui,sans-serif;-webkit-font-smoothing:antialiased;padding:64px 6vw}
+header{max-width:1120px;margin:0 auto 40px}
+h1{font-weight:400;font-size:28px;letter-spacing:-.01em}
+header p{color:var(--mute);font-size:20px;letter-spacing:-.01em}
+.grid{max-width:1120px;margin:0 auto;display:grid;grid-template-columns:repeat(auto-fit,minmax(300px,1fr));gap:16px}
+.card{background:var(--l1);border-radius:14px;overflow:hidden}
+.art{aspect-ratio:4/3;display:grid;place-items:center}
+.art svg{width:100%;height:100%;display:block}
+.txt{padding:4px 28px 28px}
+.tag{color:var(--dim);font-size:13px;margin-bottom:10px}
+h2{font-weight:400;font-size:17px;margin-bottom:6px}
+.txt p{color:var(--mute);font-size:14px;line-height:1.45}
+.note{max-width:1120px;margin:40px auto 0;color:var(--dim);font-size:13px}
+</style>
+</head>
+<body>
+<header>
+  <h1>EMA 5 × BB mid</h1>
+  <p>Three art directions, pick one and the rest follow it</p>
+</header>
+<div class="grid">
+  <article class="card">
+    <div class="art"><svg id="flow" viewBox="0 0 320 240"></svg></div>
+    <div class="txt"><div class="tag">A · Flow</div><h2>EMA 5 × BB mid</h2><p>The EMA drifts through the bands. Every time it crosses the middle line, a dot marks the moment.</p></div>
+  </article>
+  <article class="card">
+    <div class="art"><svg id="cross" viewBox="0 0 320 240"></svg></div>
+    <div class="txt"><div class="tag">B · The cross</div><h2>EMA 5 × BB mid</h2><p>One crossing, told slowly. A light runs along the EMA, hits the middle line and the signal fires. Then it flips.</p></div>
+  </article>
+  <article class="card">
+    <div class="art"><svg id="mark" viewBox="0 0 320 240"></svg></div>
+    <div class="txt"><div class="tag">C · Mark</div><h2>EMA 5 × BB mid</h2><p>A small glyph. The line draws itself through the middle, the cross point pulses, and it erases away.</p></div>
+  </article>
+</div>
+<p class="note">Lines only, no fills. Grey is structure, white is the indicator, green and red only at the moment of a cross.</p>
+
+<script>
+const NS = 'http://www.w3.org/2000/svg';
+const el = (p, tag, a = {}) => { const e = document.createElementNS(NS, tag); for (const k in a) e.setAttribute(k, a[k]); p.appendChild(e); return e; };
+const C = { dim: '#2e2e2e', grey: '#5a5a5a', ink: '#f2f2f2', g: '#3ddc97', r: '#ff5c5c' };
+const ease = k => k < .5 ? 4 * k * k * k : 1 - Math.pow(-2 * k + 2, 3) / 2;
+const d = pts => pts.map((p, i) => (i ? 'L' : 'M') + p[0].toFixed(1) + ' ' + p[1].toFixed(1)).join('');
+
+/* A · Flow: everything slides left, crossings are found live */
+(() => {
+  const s = document.getElementById('flow');
+  const defs = el(s, 'defs');
+  const g = el(defs, 'linearGradient', { id: 'fade', x1: 0, x2: 1 });
+  el(g, 'stop', { offset: 0, 'stop-color': '#fff', 'stop-opacity': 0 });
+  el(g, 'stop', { offset: .22, 'stop-color': '#fff', 'stop-opacity': 1 });
+  el(g, 'stop', { offset: 1, 'stop-color': '#fff', 'stop-opacity': 1 });
+  const m = el(defs, 'mask', { id: 'fm' }); el(m, 'rect', { x: 0, y: 0, width: 320, height: 240, fill: 'url(#fade)' });
+  const root = el(s, 'g', { mask: 'url(#fm)' });
+  const up = el(root, 'path', { fill: 'none', stroke: C.dim, 'stroke-width': 1.25 });
+  const lo = el(root, 'path', { fill: 'none', stroke: C.dim, 'stroke-width': 1.25 });
+  const mid = el(root, 'line', { x1: 24, x2: 296, y1: 120, y2: 120, stroke: C.grey, 'stroke-width': 1.25, 'stroke-dasharray': '3 4' });
+  const ema = el(root, 'path', { fill: 'none', stroke: C.ink, 'stroke-width': 1.5, 'stroke-linejoin': 'round' });
+  const dots = el(root, 'g');
+  const head = el(s, 'circle', { r: 4, fill: C.ink });
+  const X0 = 24, X1 = 296;
+  const f = (x, t) => 120 - 30 * Math.sin(x * .021 + t * .55) - 11 * Math.sin(x * .053 + t * 1.1 + 1);
+  const band = (x, t) => 58 + 8 * Math.sin(x * .013 + t * .35);
+  function frame(now) {
+    const t = now / 1000, P = [], U = [], L = [];
+    for (let x = X0; x <= X1; x += 3) { const b = band(x, t); P.push([x, f(x, t)]); U.push([x, 120 - b]); L.push([x, 120 + b]); }
+    ema.setAttribute('d', d(P)); up.setAttribute('d', d(U)); lo.setAttribute('d', d(L));
+    let html = '';
+    for (let i = 1; i < P.length; i++) {
+      const a = P[i - 1][1] - 120, b = P[i][1] - 120;
+      if ((a > 0) !== (b > 0)) {
+        const x = P[i - 1][0] + (P[i][0] - P[i - 1][0]) * (a / (a - b)), upx = a > 0; // y smaller = above
+        html += `<circle cx="${x.toFixed(1)}" cy="120" r="3.5" fill="${upx ? C.g : C.r}"/><circle cx="${x.toFixed(1)}" cy="120" r="8" fill="none" stroke="${upx ? C.g : C.r}" stroke-opacity=".25"/>`;
+      }
+    }
+    dots.innerHTML = html;
+    const e = P[P.length - 1]; head.setAttribute('cx', e[0]); head.setAttribute('cy', e[1]);
+    requestAnimationFrame(frame);
+  }
+  requestAnimationFrame(frame);
+})();
+
+/* B · The cross: one crossing, light travels, signal fires, curve flips */
+(() => {
+  const s = document.getElementById('cross');
+  el(s, 'line', { x1: 40, x2: 280, y1: 120, y2: 120, stroke: C.grey, 'stroke-width': 1.25, 'stroke-dasharray': '3 4' });
+  el(s, 'rect', { x: 36, y: 116, width: 8, height: 8, fill: 'none', stroke: C.grey, 'stroke-width': 1.25 });
+  el(s, 'rect', { x: 276, y: 116, width: 8, height: 8, fill: 'none', stroke: C.grey, 'stroke-width': 1.25 });
+  const base = el(s, 'path', { fill: 'none', stroke: '#3a3a3a', 'stroke-width': 1.5 });
+  const lit = el(s, 'path', { fill: 'none', stroke: C.ink, 'stroke-width': 1.5, 'stroke-linecap': 'round', pathLength: 1 });
+  const ring = el(s, 'circle', { cx: 160, cy: 120, r: 4, fill: 'none', 'stroke-width': 1.25 });
+  const node = el(s, 'circle', { cx: 160, cy: 120, r: 3.5 });
+  const end = el(s, 'circle', { r: 4.5, fill: C.ink });
+  const CYCLE = 4200;
+  function frame(now) {
+    const n = Math.floor(now / CYCLE), k = (now % CYCLE) / CYCLE, dir = n % 2 ? -1 : 1;
+    // 0–.15 flip, .15–.6 light runs, .6–.85 signal holds, .85–1 rest
+    const flip = k < .15 ? ease(k / .15) : 1, sgn = -dir + 2 * dir * flip; // from previous dir to this dir
+    const P = [];
+    for (let x = 44; x <= 276; x += 2) P.push([x, 120 - sgn * 52 * Math.tanh((x - 160) / 42)]);
+    const pd = d(P); base.setAttribute('d', pd); lit.setAttribute('d', pd);
+    const run = Math.min(1, Math.max(0, (k - .15) / .45)), seg = .18;
+    const head = ease(run) * (1 + seg);
+    lit.setAttribute('stroke-dasharray', `${seg} 2`); lit.setAttribute('stroke-dashoffset', (seg - head).toFixed(4));
+    lit.style.opacity = run > 0 && run < 1 ? 1 : 0;
+    const fired = k > .37 && k < .97, col = dir > 0 ? C.g : C.r;
+    const rk = fired ? Math.min(1, (k - .37) / .4) : 0;
+    node.setAttribute('fill', fired ? col : '#3a3a3a');
+    ring.setAttribute('stroke', col); ring.setAttribute('r', 4 + rk * 18); ring.setAttribute('stroke-opacity', fired ? (1 - rk) * .6 : 0);
+    const e = P[P.length - 1]; end.setAttribute('cx', e[0]); end.setAttribute('cy', e[1]);
+    end.setAttribute('fill', k > .55 && k < .97 ? C.ink : '#3a3a3a');
+    requestAnimationFrame(frame);
+  }
+  requestAnimationFrame(frame);
+})();
+
+/* C · Mark: a glyph that draws on, pulses at the cross, erases */
+(() => {
+  const s = document.getElementById('mark');
+  el(s, 'line', { x1: 100, x2: 220, y1: 120, y2: 120, stroke: C.grey, 'stroke-width': 1.25, 'stroke-dasharray': '3 4' });
+  const P = []; for (let x = 104; x <= 216; x += 2) P.push([x, 120 - 34 * Math.sin((x - 160) / 112 * Math.PI)]);
+  el(s, 'path', { d: d(P), fill: 'none', stroke: '#262626', 'stroke-width': 1.5 });
+  const line = el(s, 'path', { d: d(P), fill: 'none', stroke: C.ink, 'stroke-width': 1.5, 'stroke-linecap': 'round', pathLength: 1 });
+  const ring = el(s, 'circle', { cx: 160, cy: 120, fill: 'none', stroke: C.g, 'stroke-width': 1.25 });
+  const node = el(s, 'circle', { cx: 160, cy: 120, r: 3.5, fill: '#262626' });
+  const CYCLE = 3200;
+  function frame(now) {
+    const k = (now % CYCLE) / CYCLE;
+    const a = ease(Math.min(1, k / .45)), b = ease(Math.max(0, (k - .6) / .35)); // draw on, then erase
+    line.setAttribute('stroke-dasharray', `${Math.max(0, a - b)} 2`); line.setAttribute('stroke-dashoffset', -b);
+    const on = a >= .5 && b < .5, rk = on ? Math.min(1, (k - .22) / .5) : 0;
+    node.setAttribute('fill', on ? C.g : '#262626');
+    ring.setAttribute('r', 4 + rk * 16); ring.setAttribute('stroke-opacity', on ? (1 - rk) * .6 : 0);
+    requestAnimationFrame(frame);
+  }
+  requestAnimationFrame(frame);
+})();
+</script>
+</body>
+</html>
