@@ -2,7 +2,7 @@
 <html lang="en">
 <head>
 <meta charset="utf-8">
-<meta name="build" content="h3">
+<meta name="build" content="h4">
 <script>
 if (location.protocol.startsWith('http')) fetch(location.pathname, { cache: 'reload' }).then(r => r.text()).then(t => {
   const m = t.match(/<meta name="build" content="([^"]+)"/), cur = document.querySelector('meta[name=build]').content;
@@ -172,6 +172,15 @@ section{padding:0 0 150px}
 footer{padding:40px 0 52px;color:var(--mute);font-size:14px}
 footer .wrap{display:flex;justify-content:space-between;gap:20px}
 
+.lc{position:absolute;inset:0;padding:34px;display:flex;flex-direction:column}
+.lc .h{font-size:19px;margin-bottom:22px}
+.lc .kv{display:flex;justify-content:space-between}
+.lc small{display:block;color:var(--mute);font-size:14px;margin-bottom:4px}
+.lc b{font-weight:400;font-size:clamp(34px,3.6vw,48px);line-height:1.1}
+.lc svg{flex:1;width:100%;min-height:0;margin:20px 0 14px}
+.lc .lg{display:flex;gap:26px;font-size:14px;color:var(--mute)}
+.lc .lg i{display:inline-block;width:20px;height:2.5px;background:#fff;vertical-align:4px;margin-right:10px}
+.lc .lg i.ds{background:repeating-linear-gradient(90deg,#8a8a8a 0 4px,transparent 4px 8px);height:2px}
 /* shared mock pieces */
 .d{display:inline-block;width:6px;height:6px;border-radius:50%;flex:none}
 .d.up{background:var(--green);box-shadow:0 0 4px rgba(61,220,151,.55)}.d.dn{background:var(--red);box-shadow:0 0 4px rgba(255,92,92,.55)}.d.w{background:#fff}
@@ -279,7 +288,7 @@ footer .wrap{display:flex;justify-content:space-between;gap:20px}
     <div class="sh"><div class="num"><i>01</i>Clarity</div><h2>The market is noise.<br><span class="g">Crossover is the signal.</span></h2></div>
     <div class="bento">
       <div class="b s7"><div class="lbl"><h4>Every pair at once</h4><p>540 charts you never have to open. When one crosses, you see it.</p></div><div class="art" data-anim="field"></div></div>
-      <div class="b s5"><div class="lbl"><h4>No clutter</h4><p>All the candles, reduced to one dot per pair. Green above, red below.</p></div><div class="art" data-anim="noise"></div></div>
+      <div class="b s5"><div class="lbl"><h4>No clutter</h4><p>Charts, indicators and tickers, reduced to one clean list. Green above, red below.</p></div><div class="art" data-anim="noise"></div></div>
     </div>
   </section>
 
@@ -288,7 +297,7 @@ footer .wrap{display:flex;justify-content:space-between;gap:20px}
     <div class="bento">
       <div class="b s12 short"><div class="lbl"><h4>In for</h4><p>How long each signal has held, to the second.</p></div><div class="art" data-anim="timer"></div></div>
       <div class="b s5"><div class="lbl"><h4>Just crossed</h4><p>Fresh signals rise to the top the moment they fire.</p></div><div class="art" data-anim="fresh"></div></div>
-      <div class="b s7"><div class="lbl"><h4>Since cross</h4><p>What the move has done since the cross, live.</p></div><div class="art" data-anim="since"></div></div>
+      <div class="b s7"><div class="art" data-anim="since"></div></div>
     </div>
   </section>
 
@@ -414,45 +423,65 @@ function drawCover(cv, seed) {
   const w = cv.clientWidth, h = cv.clientHeight; if (!w || !h) return;
   const dpr = Math.min(2, devicePixelRatio || 1); cv.width = w * dpr; cv.height = h * dpr;
   const c = cv.getContext('2d'); c.setTransform(dpr, 0, 0, dpr, 0, 0); const r = seeded(seed);
-  const sky = c.createLinearGradient(0, 0, 0, h);
-  sky.addColorStop(0, '#050607'); sky.addColorStop(.35, '#0a0d0f'); sky.addColorStop(.42, '#151d1c'); sky.addColorStop(.52, '#24332c'); sky.addColorStop(1, '#0b0e0d');
-  c.fillStyle = sky; c.fillRect(0, 0, w, h);
-  const glow = (x, y, rad, col) => { const g = c.createRadialGradient(x, y, 0, x, y, rad); g.addColorStop(0, col); g.addColorStop(1, 'rgba(0,0,0,0)'); c.fillStyle = g; c.fillRect(0, 0, w, h); };
-  glow(w * .52, h * .5, w * .55, 'rgba(61,220,151,.13)');
-  glow(w * .18, h * .55, w * .35, 'rgba(120,150,170,.06)');
-  glow(w * .85, h * .5, w * .3, 'rgba(160,140,120,.04)');
-  // stars
-  const n = Math.floor(w * h / 1800);
-  for (let i = 0; i < n; i++) {
-    const x = r() * w, y = Math.pow(r(), 1.6) * h * .5, a = Math.pow(r(), 2.2) * .85, s = r() < .02 ? 1.3 : r() < .2 ? .8 : .5;
-    c.fillStyle = `rgba(255,255,255,${a.toFixed(3)})`; c.beginPath(); c.arc(x, y, s, 0, 6.283); c.fill();
+  // deep space base
+  const bg = c.createLinearGradient(0, 0, w, h);
+  bg.addColorStop(0, '#05060f'); bg.addColorStop(.5, '#090716'); bg.addColorStop(1, '#0b0610');
+  c.fillStyle = bg; c.fillRect(0, 0, w, h);
+  // nebula: fractal value noise, coloured blue → purple → maroon, drawn small and scaled up soft
+  const S = 4, nw = Math.ceil(w / S), nh = Math.ceil(h / S), G = 64, lat = new Float32Array(G * G).map(() => r());
+  const vn = (x, y) => { const xi = Math.floor(x), yi = Math.floor(y), xf = x - xi, yf = y - yi, u = xf * xf * (3 - 2 * xf), v = yf * yf * (3 - 2 * yf);
+    const L = (i, j) => lat[((j & (G - 1)) * G) + (i & (G - 1))];
+    const a = L(xi, yi), b = L(xi + 1, yi), cc = L(xi, yi + 1), d = L(xi + 1, yi + 1); return a + (b - a) * u + (cc - a) * v + (a - b - cc + d) * u * v; };
+  const fbm = (x, y) => { let s = 0, a = .5, f = 1; for (let o = 0; o < 6; o++) { s += a * vn(x * f, y * f); f *= 2.03; a *= .5; } return s; };
+  const off = document.createElement('canvas'); off.width = nw; off.height = nh; const oc = off.getContext('2d'), img = oc.createImageData(nw, nh);
+  const blue = [46, 70, 190], purple = [118, 52, 168], maroon = [128, 28, 58], sc = 3.2 / Math.max(nw, nh);
+  const ang = -.32 + (r() - .5) * .2, ca = Math.cos(ang), sa = Math.sin(ang);
+  for (let y = 0; y < nh; y++) for (let x = 0; x < nw; x++) {
+    const X = x * sc * 1.0, Y = y * sc * 1.0;
+    const q = fbm(X + 3.1, Y + 1.7), n = fbm(X + q * 1.6, Y + q * 1.6), m = fbm(X * 1.7 + 8.3, Y * 1.7 + 2.9);
+    // a diagonal band, like a galaxy arm
+    const u = x / nw - .5, v = y / nh - .42, dist = Math.abs(u * sa + v * ca);
+    const band = Math.exp(-dist * dist / .045);
+    let d = Math.max(0, n - .38) * 2.4 * (.35 + band);
+    d = Math.min(1, d * d * 1.6);
+    const t = Math.min(1, Math.max(0, m * 2.1 - .5));
+    const col = t < .5 ? blue.map((b, i) => b + (purple[i] - b) * t * 2) : purple.map((p, i) => p + (maroon[i] - p) * (t - .5) * 2);
+    const k = (y * nw + x) * 4; img.data[k] = col[0]; img.data[k + 1] = col[1]; img.data[k + 2] = col[2]; img.data[k + 3] = d * 200;
   }
-  for (let i = 0; i < 14; i++) { const x = r() * w, y = r() * h * .5; glow(x, y, 7, 'rgba(255,255,255,.18)'); c.fillStyle = '#fff'; c.fillRect(x - .6, y - .6, 1.2, 1.2); }
-  // ridges, far to near
-  const md = (N, rough) => { const a = new Array(N + 1).fill(0); a[0] = r(); a[N] = r(); let st = N, sc = 1; while (st > 1) { const hs = st / 2; for (let i = hs; i < N; i += st) a[i] = (a[i - hs] + a[i + hs]) / 2 + (r() - .5) * sc; sc *= rough; st = hs; }
-    const lo = Math.min(...a), hi = Math.max(...a); return a.map(v => (v - lo) / (hi - lo)); };
-  const L = [
-    { base: .45, amp: .10, col: [31, 42, 39], rough: .52, rim: .05 },
-    { base: .52, amp: .11, col: [24, 32, 30], rough: .55, rim: .045 },
-    { base: .60, amp: .12, col: [17, 22, 21], rough: .58, rim: .04 },
-    { base: .69, amp: .12, col: [12, 15, 15], rough: .62, rim: .035 },
-    { base: .79, amp: .10, col: [8, 10, 10], rough: .66, rim: .03 },
-  ];
-  L.forEach((l, li) => {
-    const N = 512, a = md(N, l.rough);
-    c.beginPath(); c.moveTo(0, h);
-    for (let i = 0; i <= N; i++) c.lineTo(i / N * w, h * (l.base - a[i] * l.amp));
-    c.lineTo(w, h); c.closePath(); c.fillStyle = `rgb(${l.col})`; c.fill();
-    c.beginPath(); for (let i = 0; i <= N; i++) c[i ? 'lineTo' : 'moveTo'](i / N * w, h * (l.base - a[i] * l.amp));
-    c.strokeStyle = `rgba(200,255,230,${l.rim})`; c.lineWidth = 1; c.stroke();
-    // haze band at the foot of each ridge
-    const hz = c.createLinearGradient(0, h * (l.base - .02), 0, h * (l.base + .06));
-    hz.addColorStop(0, 'rgba(40,60,54,0)'); hz.addColorStop(1, `rgba(40,60,54,${.10 - li * .015})`);
-    c.fillStyle = hz; c.fillRect(0, h * (l.base - .02), w, h * .08);
-  });
+  oc.putImageData(img, 0, 0);
+  c.save(); c.globalCompositeOperation = 'lighter'; c.imageSmoothingQuality = 'high';
+  c.filter = 'blur(10px)'; c.globalAlpha = .9; c.drawImage(off, 0, 0, w, h);
+  c.filter = 'blur(2px)'; c.globalAlpha = .45; c.drawImage(off, 0, 0, w, h);
+  c.restore(); c.filter = 'none'; c.globalAlpha = 1;
+  // dark dust lanes
+  c.save(); c.globalCompositeOperation = 'multiply'; c.globalAlpha = .5; c.filter = 'blur(14px)';
+  for (let i = 0; i < 6; i++) { const x = r() * w, y = h * (.2 + r() * .4), g = c.createRadialGradient(x, y, 0, x, y, w * (.08 + r() * .1)); g.addColorStop(0, '#000'); g.addColorStop(1, 'rgba(0,0,0,0)'); c.fillStyle = g; c.fillRect(0, 0, w, h); }
+  c.restore(); c.filter = 'none';
+  // stars, some tinted, a few bright with a soft glow
+  const glow = (x, y, rad, col) => { const g = c.createRadialGradient(x, y, 0, x, y, rad); g.addColorStop(0, col); g.addColorStop(1, 'rgba(0,0,0,0)'); c.fillStyle = g; c.fillRect(x - rad, y - rad, rad * 2, rad * 2); };
+  const tints = ['255,255,255', '200,215,255', '255,220,235', '220,200,255'];
+  const n = Math.floor(w * h / 1100);
+  for (let i = 0; i < n; i++) {
+    const x = r() * w, y = r() * h * .85, a = Math.pow(r(), 2.4) * .9, s = r() < .015 ? 1.3 : r() < .2 ? .8 : .45;
+    c.fillStyle = `rgba(${tints[Math.floor(r() * 4)]},${a.toFixed(3)})`; c.beginPath(); c.arc(x, y, s, 0, 6.283); c.fill();
+  }
+  for (let i = 0; i < 22; i++) {
+    const x = r() * w, y = r() * h * .7, t = tints[Math.floor(r() * 4)];
+    glow(x, y, 9 + r() * 10, `rgba(${t},.22)`); c.fillStyle = `rgb(${t})`; c.beginPath(); c.arc(x, y, 1.1, 0, 6.283); c.fill();
+    if (r() < .35) { c.strokeStyle = `rgba(${t},.25)`; c.lineWidth = .6; c.beginPath(); c.moveTo(x - 9, y); c.lineTo(x + 9, y); c.moveTo(x, y - 9); c.lineTo(x, y + 9); c.stroke(); }
+  }
+  // the curve of a planet low in the frame, with an atmosphere rim
+  const R = w * 1.4, px = w * .5, py = h * .74 + R;
+  c.save(); c.beginPath(); c.arc(px, py, R, 0, 6.283); c.clip();
+  const pg = c.createLinearGradient(0, py - R, 0, py - R + h * .3); pg.addColorStop(0, '#120c22'); pg.addColorStop(1, '#050409'); c.fillStyle = pg; c.fillRect(0, 0, w, h);
+  c.restore();
+  const rim = c.createRadialGradient(px, py, R - 2, px, py, R + h * .09);
+  rim.addColorStop(0, 'rgba(140,90,220,.55)'); rim.addColorStop(.12, 'rgba(90,80,200,.25)'); rim.addColorStop(.5, 'rgba(120,40,90,.08)'); rim.addColorStop(1, 'rgba(0,0,0,0)');
+  c.fillStyle = rim; c.beginPath(); c.arc(px, py, R + h * .09, 0, 6.283); c.arc(px, py, R, 0, 6.283, true); c.fill();
+  c.strokeStyle = 'rgba(200,180,255,.35)'; c.lineWidth = 1; c.beginPath(); c.arc(px, py, R, Math.PI * 1.2, Math.PI * 1.8); c.stroke();
   // grain
   const g = document.createElement('canvas'); g.width = g.height = 160; const gc = g.getContext('2d'), id = gc.createImageData(160, 160);
-  for (let i = 0; i < id.data.length; i += 4) { const v = r() * 255; id.data[i] = id.data[i + 1] = id.data[i + 2] = v; id.data[i + 3] = 14; }
+  for (let i = 0; i < id.data.length; i += 4) { const v = r() * 255; id.data[i] = id.data[i + 1] = id.data[i + 2] = v; id.data[i + 3] = 12; }
   gc.putImageData(id, 0, 0); c.fillStyle = c.createPattern(g, 'repeat'); c.fillRect(0, 0, w, h);
 }
 const covers = [['cover', 11], ['cover2', 29]];
@@ -675,24 +704,50 @@ ANIM.field = el => {
   };
 };
 
-/* ---------- 01 · candles collapse into one dot per row ---------- */
+/* ---------- 01 · before and after: a cluttered trading screen gives way to one clean list ---------- */
 ANIM.noise = el => {
-  const [W, H] = size(el), s = svgEl(W, H); el.appendChild(s);
-  const R = 7, top = 190, gap = (H - top - 60) / (R - 1), x0 = 50, C = Math.floor((W - 100) / 15), rows = [];
-  for (let r = 0; r < R; r++) { const c = []; let v = 0; for (let i = 0; i < C; i++) { v += (rnd() - .5) * 10; c.push([v, 4 + rnd() * 12]); } rows.push({ c, st: rnd() > .5 }); }
-  const CY = 6800, barW = (W - x0 - 70) * .55;
+  const [W, H] = size(el), top = 150, bot = 34, s = svgEl(W, H); el.appendChild(s);
+  const r = seeded(5), cols = 2, rws = 3, g = 8, pw = (W - 68 - g) / cols, ph = (H - top - bot - g * (rws - 1)) / rws;
+  const LC = ['#8a7a3a', '#3a5a8a', '#7a4a8a', '#5a5a5a'];
+  const P = [];
+  for (let rr = 0; rr < rws; rr++) for (let cc = 0; cc < cols; cc++) {
+    const v = []; let x = 50; for (let i = 0; i < 30; i++) { const o = x; x += (r() - .5) * 7; v.push([o, x, Math.max(o, x) + r() * 3, Math.min(o, x) - r() * 3]); }
+    P.push({ x: 34 + cc * (pw + g), y: top + rr * (ph + g), v, kind: (rr * cols + cc) % 3, sym: ['BTC', 'ETH', 'SOL', 'XRP', 'DOGE', 'ARB'][rr * cols + cc], px: 100 + r() * 900 });
+  }
+  const panel = (p, now) => {
+    const lo = Math.min(...p.v.map(c => c[3])) - 2, hi = Math.max(...p.v.map(c => c[2])) + 2, ch = p.kind === 1 ? ph * .52 : ph * .7, y0 = p.y + 24;
+    const Y = v => y0 + (1 - (v - lo) / (hi - lo)) * ch, cw = (pw - 16) / p.v.length;
+    let h = `<rect x="${p.x}" y="${p.y}" width="${pw}" height="${ph}" fill="#121212"/>`;
+    const wob = Math.sin(now / 180 + p.x) * 1.5;
+    p.v.forEach(([o, c, hh, l], i) => { if (i === p.v.length - 1) c += wob; const x = p.x + 8 + i * cw + cw / 2, up = c >= o;
+      h += `<line x1="${x}" x2="${x}" y1="${Y(hh)}" y2="${Y(l)}" stroke="${up ? '#2f6b55' : '#7a3434'}"/><rect x="${x - cw * .3}" y="${Math.min(Y(o), Y(c))}" width="${cw * .6}" height="${Math.max(1, Math.abs(Y(o) - Y(c)))}" fill="${up ? '#2f6b55' : '#7a3434'}"/>`; });
+    for (let k = 0; k < 2; k++) { let e = p.v[0][1]; const n = [5, 14][k]; const pts = p.v.map((c, i) => { e += (c[1] - e) * 2 / (n + 1); return (i ? 'L' : 'M') + (p.x + 8 + i * cw + cw / 2).toFixed(1) + ' ' + Y(e).toFixed(1); }).join('');
+      h += `<path d="${pts}" fill="none" stroke="${LC[(k + p.kind) % 4]}" stroke-width="1" ${k ? 'stroke-dasharray="3 2"' : ''}/>`; }
+    if (p.kind === 1) { const by = p.y + ph - 10; p.v.forEach((c, i) => { const d = (c[1] - c[0]) * 2.4 + Math.sin(now / 300 + i) * 1.5; h += `<rect x="${p.x + 8 + i * cw + cw * .2}" y="${d > 0 ? by - d - ph * .12 : by - ph * .12}" width="${cw * .6}" height="${Math.abs(d)}" fill="${d > 0 ? '#2a4a3e' : '#4a2a2a'}"/>`; }); }
+    if (p.kind === 2) for (let i = 0; i < 6; i++) { const bw = (Math.sin(now / 400 + i * 1.7 + p.y) * .5 + .5) * pw * .3 + 6; h += `<rect x="${p.x + pw - 8 - bw}" y="${p.y + 26 + i * 9}" width="${bw}" height="6" fill="${i < 3 ? '#3a1f1f' : '#1f3a2f'}"/>`; }
+    const flick = (p.px * (1 + Math.sin(now / 90 + p.y) * .002)).toFixed(2), chg = (Math.sin(now / 700 + p.x) * 3).toFixed(2);
+    h += `<text x="${p.x + 8}" y="${p.y + 15}" font-size="9.5" fill="#6a6a6a" font-family="Mozilla Text,sans-serif">${p.sym}USDT · ${flick} <tspan fill="${chg > 0 ? '#2f6b55' : '#7a3434'}">${chg > 0 ? '+' : ''}${chg}%</tspan> · RSI ${(50 + Math.sin(now / 500 + p.x) * 18).toFixed(1)}</text>`;
+    return h;
+  };
+  // the clean list
+  const L = [['SOL', 'up', 42], ['ARB', 'dn', 318], ['BTC', 'up', 1270], ['DOGE', 'dn', 2410], ['ETH', 'up', 5230]];
+  const rowsEl = L.map(([n, st], i) => { const d = document.createElement('div'); d.className = 'crow'; d.style.top = `${top + 30 + i * 52}px`;
+    d.innerHTML = `<i class="d ${st}"></i><span>${n}${i ? '' : '<span class="nb">NEW</span>'}</span><span class="pill ${st}"></span>`; el.appendChild(d); return d; });
+  const CY = 9500; let last = 0, t0 = 0;
   return now => {
-    const k = (now % CY) / CY, col = k < .32 ? 0 : k < .55 ? eio((k - .32) / .23) : k < .88 ? 1 : 1 - eio((k - .88) / .12);
-    let h = '';
-    rows.forEach((r, ri) => {
-      const y = top + ri * gap;
-      r.c.forEach(([v, len], i) => {
-        const x = x0 + i * 15, jit = Math.sin(now / 300 + i + ri) * 2, cx = x + (x0 - x) * col;
-        h += `<line x1="${cx.toFixed(1)}" x2="${cx.toFixed(1)}" y1="${(y + v * .25 - len / 2 + jit).toFixed(1)}" y2="${(y + v * .25 + len / 2 + jit).toFixed(1)}" stroke="#4a4a4a" stroke-width="2" opacity="${(1 - col).toFixed(2)}"/>`;
-      });
-      h += `<circle cx="${x0}" cy="${y}" r="${(4 * col).toFixed(2)}" fill="${r.st ? '#3ddc97' : '#ff5c5c'}"/><rect x="${x0 + 20}" y="${y - 3}" width="${(barW * col).toFixed(1)}" height="6" fill="#1e1e1e"/>`;
+    if (!t0) t0 = now;
+    const k = ((now - t0) % CY) / CY;
+    // clutter visibility: in until .38, staggered out by .52, back in from .9
+    const out = k < .38 ? 0 : k < .9 ? Math.min(1, (k - .38) / .14) : 1 - eio((k - .9) / .1);
+    if (out < 1 && now - last > 90) {
+      last = now; let h = '';
+      P.forEach((p, i) => { const e = eio(Math.max(0, Math.min(1, out * 1.7 - i * .12))); h += `<g opacity="${(1 - e).toFixed(3)}" transform="translate(0 ${(-18 * e).toFixed(1)})">${panel(p, now)}</g>`; });
+      s.innerHTML = h;
+    } else if (out >= 1 && s.innerHTML) s.innerHTML = '';
+    rowsEl.forEach((d, i) => {
+      d.classList.toggle('on', k > .5 + i * .03 && k < .88);
+      d.lastElementChild.textContent = age(L[i][2] + (now - t0) / 1000);
     });
-    s.innerHTML = h;
   };
 };
 
@@ -725,18 +780,68 @@ ANIM.timer = el => {
   return now => { if (!start) start = now; const s = base + Math.floor((now - start) / 1000); if (s !== lastS) { lastS = s; roll(b, ageFull(s)); } };
 };
 
-/* ---------- 02 · since-cross percentage with a growing line ---------- */
+/* ---------- 02 · live chart: EMA 5 against the BB mid, moving like the app's chart ---------- */
 ANIM.since = el => {
-  const [W, H] = size(el);
-  el.innerHTML = '<div class="bignum r t"><small>Since cross</small><b class="up-t"></b></div>';
-  const b = el.querySelector('b'), s = svgEl(W, H); el.appendChild(s);
-  const CY = 8000, N = 80, path = []; let v = 0; for (let i = 0; i <= N; i++) { v += (rnd() - .3) * .22; path.push(Math.max(0, v)); }
-  const mx = Math.max(...path) || 1, X = i => 34 + i * (W - 68) / N, Y = q => H - 50 - q / mx * (H * .42);
+  el.innerHTML = `<div class="lc"><div class="h" data-h>Bullish since the cross</div><div class="kv"><div><small>Since cross</small><b data-s>+0.00%</b></div><div style="text-align:right"><small>Price</small><b data-p>0</b></div></div><svg></svg><div class="lg"><span><i></i>EMA 5</span><span><i class="ds"></i>BB mid</span></div></div>`;
+  const svg = el.querySelector('svg'), q = x => el.querySelector(x), r = seeded(42);
+  const gauss = () => { let u = 0; while (!u) u = r(); return Math.sqrt(-2 * Math.log(u)) * Math.cos(6.283 * r()); };
+  // a price that walks like a real one: regimes of drift plus noise, ticking inside each candle
+  const TPC = 10, TICK = 500, C = []; let px = 66000, drift = 0, regime = 0, t = 0, ticks = 0;
+  const nextDrift = () => { if (--regime <= 0) { regime = 10 + Math.floor(r() * 22); drift = (r() - .5) * .0035; } };
+  const move = () => { px *= Math.exp(drift / TPC + gauss() * .0011); return px; };
+  for (let i = 0; i < 140; i++) { nextDrift(); for (let j = 0; j < TPC; j++) move(); C.push({ t: t++, c: px }); }
+  C.push({ t: t++, c: px });
+  const tw = (elm, to, fmt) => { cancelAnimationFrame(elm._r); const from = elm._v; elm._v = to; if (from === undefined) { elm.textContent = fmt(to); return; }
+    const s0 = performance.now(); const f = n => { const k = Math.min(1, (n - s0) / 450); elm.textContent = fmt(from + (to - from) * eout(k)); if (k < 1) elm._r = requestAnimationFrame(f); }; elm._r = requestAnimationFrame(f); };
+  let show = null, plan = null, a0 = 0, last = 0;
+  const target = () => {
+    const W = svg.clientWidth, H = svg.clientHeight; svg.setAttribute('viewBox', `0 0 ${W} ${H}`);
+    const c = C.map(x => x.c), A = [], B = []; let e = c[0];
+    for (let i = 0; i < c.length; i++) { e += (c[i] - e) * 2 / 6; A.push(e); B.push(i >= 19 ? c.slice(i - 19, i + 1).reduce((x, y) => x + y, 0) / 20 : NaN); }
+    const n = c.length; let ci = 20; for (let i = n - 1; i > 20; i--) if ((A[i] > B[i]) !== (A[i - 1] > B[i - 1])) { ci = i; break; }
+    const side = A[n - 1] > B[n - 1], crossPx = c[ci];
+    // the app's window: from just before the cross to now
+    let from = Math.max(0, ci - 1); from = Math.min(from, n - 24); from = Math.max(from, n - 80, 20);
+    const sA = A.slice(from), sB = B.slice(from), T = C.slice(from).map(x => x.t), m = sA.length;
+    const vals = [...sA, ...sB]; let lo = Math.min(...vals), hi = Math.max(...vals); const pad = (hi - lo || 1) * .08; lo -= pad; hi += pad;
+    const X = i => 8 + i / (m - 1) * (W - 16), Y = v => 6 + (1 - (v - lo) / (hi - lo)) * (H - 26);
+    q('[data-h]').textContent = `${side ? 'Bullish' : 'Bearish'} since the cross`;
+    const sc = (px - crossPx) / crossPx * 100, sb = q('[data-s]'); tw(sb, sc, pct); sb.className = sc >= 0 ? 'up-t' : 'dn-t';
+    tw(q('[data-p]'), px, v => v.toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 }));
+    return { a: sA.map((v, i) => [T[i], X(i), Y(v)]), b: sB.map((v, i) => [T[i], X(i), Y(v)]), W, H };
+  };
+  const retarget = now => {
+    const tg = target();
+    if (!show || show.W !== tg.W || show.H !== tg.H) { show = tg; plan = null; return; }
+    const mk = l => { const old = show[l], at = new Map(old.map(p => [p[0], p])), end = old[old.length - 1];
+      const items = tg[l].map(p => { const s0 = at.get(p[0]) || end || p; return [p[0], s0[1], s0[2], p[1], p[2]]; });
+      const common = tg[l].find(p => at.has(p[0])), dx = common ? common[1] - at.get(common[0])[1] : 0, first = tg[l][0][0];
+      return { items, gone: old.filter(p => p[0] < first).map(p => [p[0], p[1], p[2], p[1] + dx, p[2]]) }; };
+    plan = { a: mk('a'), b: mk('b'), W: tg.W, H: tg.H }; a0 = now;
+  };
+  const draw = (pa, pb, W, H) => {
+    const f = p => p[1].toFixed(1) + ' ' + p[2].toFixed(1), path = p => p.map((x, i) => (i ? 'L' : 'M') + f(x)).join('');
+    const base = H - 20, ea = pa[pa.length - 1], eb = pb[pb.length - 1];
+    svg.innerHTML = `<defs><pattern id="lch" width="7" height="7" patternUnits="userSpaceOnUse" patternTransform="rotate(45)"><line x1="0" y1="0" x2="0" y2="7" stroke="#3a3a3a"/></pattern><clipPath id="lcc"><rect x="8" y="0" width="${W}" height="${H}"/></clipPath></defs>
+      <line x1="8" x2="${W - 8}" y1="${(base * .34).toFixed(1)}" y2="${(base * .34).toFixed(1)}" stroke="#262626" stroke-dasharray="1 5"/><line x1="8" x2="${W - 8}" y1="${(base * .67).toFixed(1)}" y2="${(base * .67).toFixed(1)}" stroke="#262626" stroke-dasharray="1 5"/>
+      <g clip-path="url(#lcc)"><path d="${path(pa)}L${[...pb].reverse().map(f).join('L')}Z" fill="url(#lch)" fill-rule="evenodd"/>
+      <path d="${path(pb)}" fill="none" stroke="#8a8a8a" stroke-width="1.5" stroke-dasharray="3 3"/><path d="${path(pa)}" fill="none" stroke="#f2f2f2" stroke-width="2" stroke-linejoin="round"/>
+      <circle cx="${eb[1].toFixed(1)}" cy="${eb[2].toFixed(1)}" r="3.5" fill="#8a8a8a"/><circle cx="${ea[1].toFixed(1)}" cy="${ea[2].toFixed(1)}" r="5" fill="#f2f2f2"/></g>`;
+  };
   return now => {
-    const k = (now % CY) / CY, n = Math.max(2, Math.floor(eout(Math.min(1, k / .8)) * N));
-    b.textContent = pct(path[n] + Math.sin(now / 400) * .03);
-    const pts = path.slice(0, n + 1).map((q, i) => (i ? 'L' : 'M') + X(i).toFixed(1) + ' ' + Y(q).toFixed(1)).join('');
-    s.innerHTML = `<line x1="34" x2="${W - 34}" y1="${H - 50}" y2="${H - 50}" stroke="#262626" stroke-dasharray="3 4"/><path d="${pts}L${X(n).toFixed(1)} ${H - 50}L34 ${H - 50}Z" fill="rgba(61,220,151,.05)"/><path d="${pts}" fill="none" stroke="#3ddc97" stroke-width="2"/><circle cx="${X(n)}" cy="${Y(path[n])}" r="4.5" fill="#3ddc97"/><circle cx="34" cy="${H - 50}" r="4" fill="#fff"/>`;
+    if (!svg.clientWidth) return;
+    if (!show || now - last >= TICK) {
+      last = now; move(); C[C.length - 1].c = px;
+      if (++ticks >= TPC) { ticks = 0; nextDrift(); C.push({ t: t++, c: px }); if (C.length > 220) C.shift(); }
+      retarget(now);
+    }
+    if (plan) {
+      const k = Math.min(1, (now - a0) / 450), e = eout(k), lerp = arr => arr.map(p => [p[0], p[1] + (p[3] - p[1]) * e, p[2] + (p[4] - p[2]) * e]);
+      const ia = lerp(plan.a.items), ib = lerp(plan.b.items);
+      show = { a: ia, b: ib, W: plan.W, H: plan.H };
+      draw(k < 1 ? [...lerp(plan.a.gone), ...ia] : ia, k < 1 ? [...lerp(plan.b.gone), ...ib] : ib, plan.W, plan.H);
+      if (k >= 1) plan = null;
+    } else if (show && !svg.innerHTML) draw(show.a, show.b, show.W, show.H);
   };
 };
 
