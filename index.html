@@ -2,7 +2,7 @@
 <html lang="en">
 <head>
 <meta charset="utf-8">
-<meta name="build" content="b6">
+<meta name="build" content="b7">
 <script>
 // fetch a fresh copy; if it is a newer build than this one, refresh into it
 if (location.protocol.startsWith('http')) fetch(location.pathname, { cache: 'reload' }).then(r => r.text()).then(t => {
@@ -23,10 +23,10 @@ if (location.protocol.startsWith('http')) fetch(location.pathname, { cache: 'rel
    TYPE   Inter throughout, regular weight, tabular figures */
 :root{
   --l0:#000000;   /* shell + sidebar */
-  --l1:#0b0b0b;   /* main panel */
-  --l2:#131313;   /* cards, rows */
-  --l3:#1a1a1a;   /* controls, hover */
-  --l4:#242424;   /* selected, pressed */
+  --l1:#060606;   /* main panel */
+  --l2:#0a0a0a;   /* cards, rows */
+  --l3:#0f0f0f;   /* controls, hover */
+  --l4:#151515;   /* selected, pressed */
   --ink:#f2f2f2;--mute:#8a8a8a;--dim:#565656;--ember:#f2f2f2;
   --green:#3ddc97;--red:#ff5c5c;--grey:#6b6b72;
   --mono:Inter,system-ui,sans-serif;--disp:Inter,system-ui,sans-serif;
@@ -136,8 +136,8 @@ button{cursor:pointer}
 .row.fresh{background:var(--l3)}
 .row.fresh:hover{background:var(--l4)}
 .r{text-align:right}
-.d{width:10px;height:10px;border-radius:50%}
-.d.up{background:var(--green);box-shadow:0 0 8px var(--green)}.d.dn{background:var(--red);box-shadow:0 0 8px var(--red)}.d.mx{background:var(--grey)}
+.d{width:6px;height:6px;border-radius:50%}
+.d.up{background:var(--green);box-shadow:0 0 4px rgba(61,220,151,.55)}.d.dn{background:var(--red);box-shadow:0 0 4px rgba(255,92,92,.55)}.d.mx{background:var(--grey)}
 .fresh .d{animation:beat 1.3s infinite}
 @keyframes beat{50%{transform:scale(1.35)}}
 .coin{font-size:15px}
@@ -163,7 +163,7 @@ button{cursor:pointer}
 .row.open{background:var(--l3)}
 .row .cv{display:inline-block;margin-left:8px;color:var(--dim);transition:transform .2s;vertical-align:-1px}
 .row.open .cv{transform:rotate(180deg);color:var(--ink)}
-.det{background:#0a0a0a;padding:0 6px 6px;animation:drop .22s ease}
+.det{background:var(--l1);padding:0 6px 6px;animation:drop .22s ease}
 @keyframes drop{from{opacity:0;transform:translateY(-6px)}}
 .card{position:relative}
 .chd{display:flex;align-items:center;gap:14px;height:52px;padding:0 10px 0 22px}
@@ -172,10 +172,10 @@ button{cursor:pointer}
 .chd .sp{flex:1}
 .chd .ctx{color:var(--mute);font-size:13px}
 .chd a{color:var(--mute);font-size:13px;text-decoration:none}.chd a:hover{color:var(--ink)}
-.x{width:32px;height:32px;border-radius:50%;background:#1a1a1a;color:var(--mute);font-size:18px;line-height:1;display:grid;place-items:center}
-.x:hover{background:#242424;color:var(--ink)}
+.x{width:32px;height:32px;border-radius:50%;background:var(--l3);color:var(--mute);font-size:18px;line-height:1;display:grid;place-items:center}
+.x:hover{background:var(--l4);color:var(--ink)}
 .cgrid{display:grid;grid-template-columns:minmax(0,1.55fr) minmax(0,1fr);gap:6px}
-.pnl{border-radius:0;background:#131313;padding:26px 28px}
+.pnl{border-radius:0;background:var(--l2);padding:26px 28px}
 .pnl h3{margin:0 0 22px;font-size:17px;font-weight:500;letter-spacing:-.01em}
 .kv{display:flex;justify-content:space-between;gap:16px}
 .kv small{display:block;color:var(--mute);font-size:13px;margin-bottom:6px}
