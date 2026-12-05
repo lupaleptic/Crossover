@@ -2,7 +2,7 @@
 <html lang="en">
 <head>
 <meta charset="utf-8">
-<meta name="build" content="b20">
+<meta name="build" content="b21">
 <script>
 // fetch a fresh copy; if it is a newer build than this one, refresh into it
 if (location.protocol.startsWith('http')) fetch(location.pathname, { cache: 'reload' }).then(r => r.text()).then(t => {
@@ -690,7 +690,8 @@ function paintSide() {
   const one = sel.length === 1 ? SIGS[sel[0]] : null;
   $('desc').innerHTML = one
     ? `<span><i style="background:var(--green)"></i>${esc(one.up(params[sel[0]]))}</span><span><i style="background:var(--red)"></i>${esc(one.dn(params[sel[0]]))}</span>`
-    : `<span><i style="background:var(--green)"></i>All ${sel.length} bullish</span><span><i style="background:var(--red)"></i>All ${sel.length} bearish</span><span><i style="background:var(--grey)"></i>Mixed</span>`;
+    : '';
+  $('desc').hidden = !one;
 }
 $('tfs').innerHTML = TFS.map(t => `<button data-tf="${t}">${t}</button>`).join('');
 const paintTf = () => { for (const b of $('tfs').children) b.classList.toggle('on', b.dataset.tf === tf); };
