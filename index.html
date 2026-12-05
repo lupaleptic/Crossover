@@ -5,27 +5,27 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Crossover</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
-<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=Inter+Tight:wght@300;400&family=JetBrains+Mono:wght@500&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
 <style>
 /* VOICE  a desktop trading app: calm, dense, precise
    IDEA   depth from black levels only (no outlines): shell < sidebar < panel < cards < controls
    PICTURE the list itself; dots and timers carry it
-   COLOUR five black steps, ember accent for selection, green/red only for signals
-   TYPE   Inter UI, Inter Tight 300 for big counts, JetBrains Mono for figures */
+   COLOUR five black steps, monochrome; green/red only for signals
+   TYPE   Inter throughout, regular weight, tabular figures */
 :root{
-  --l0:#050506;   /* shell + sidebar */
-  --l1:#0d0d0f;   /* main panel */
-  --l2:#141417;   /* cards, rows */
-  --l3:#1b1b1f;   /* controls, hover */
-  --l4:#25252a;   /* selected, pressed */
-  --ink:#ececef;--mute:#8b8b93;--dim:#5a5a62;--ember:#ff6b1a;
+  --l0:#000000;   /* shell + sidebar */
+  --l1:#0b0b0b;   /* main panel */
+  --l2:#131313;   /* cards, rows */
+  --l3:#1a1a1a;   /* controls, hover */
+  --l4:#242424;   /* selected, pressed */
+  --ink:#f2f2f2;--mute:#8a8a8a;--dim:#565656;--ember:#f2f2f2;
   --green:#3ddc97;--red:#ff5c5c;--grey:#6b6b72;
-  --mono:'JetBrains Mono',ui-monospace,monospace;--disp:'Inter Tight',Inter,system-ui,sans-serif;
+  --mono:Inter,system-ui,sans-serif;--disp:Inter,system-ui,sans-serif;
 }
 *{box-sizing:border-box;min-width:0}
 [hidden]{display:none!important}
 html{background:var(--l0)}
-body{margin:0;color:var(--ink);font:14px/1.5 Inter,system-ui,-apple-system,Segoe UI,sans-serif;background:var(--l0);-webkit-font-smoothing:antialiased;overflow-x:clip}
+body{margin:0;color:var(--ink);font-feature-settings:'tnum' 1,'cv11' 1;font:14px/1.5 Inter,system-ui,-apple-system,Segoe UI,sans-serif;background:var(--l0);-webkit-font-smoothing:antialiased;overflow-x:clip}
 button,input,select{font:inherit;color:inherit;border:0}
 button{cursor:pointer}
 :focus-visible{outline:2px solid var(--ember);outline-offset:2px}
@@ -43,7 +43,7 @@ button{cursor:pointer}
 .ih:hover{background:var(--l2)}
 .it.open>.ih:hover{background:none}
 .ih svg.ic{flex:none;color:var(--mute)}
-.it.act .ih svg.ic,.it.open .ih svg.ic{color:var(--ember)}
+.it.act .ih svg.ic,.it.open .ih svg.ic{color:var(--ink)}
 .ih .lb{flex:1;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .ih .ch{flex:none;color:var(--dim);transition:transform .2s}
 .it.open .ch{transform:rotate(180deg)}
@@ -52,9 +52,9 @@ button{cursor:pointer}
 .ib .mean span{display:flex;align-items:center;gap:8px}
 .ib .mean i,.mtitle i{width:7px;height:7px;border-radius:50%;flex:none}
 .ib label{display:flex;align-items:center;justify-content:space-between;gap:10px;font-size:13px;color:#c9c9cf}
-.ib input[type=number]{width:72px;height:34px;padding:0 10px;border-radius:9px;background:var(--l3);font:500 14px var(--mono);text-align:right}
+.ib input[type=number]{width:72px;height:34px;padding:0 10px;border-radius:9px;background:var(--l3);font:400 14px var(--mono);text-align:right}
 .ib input[type=number]:hover{background:var(--l4)}
-.ib input[type=number]:focus{background:var(--l4);outline:0;box-shadow:inset 0 0 0 1px rgba(255,107,26,.6)}
+.ib input[type=number]:focus{background:var(--l4);outline:0;box-shadow:inset 0 0 0 1px rgba(255,255,255,.35)}
 .ib.sub{padding:0 12px 10px 42px;gap:2px}
 .si{display:flex;align-items:center;justify-content:space-between;height:34px;font-size:13.5px;color:var(--mute)}
 .si em{font-style:normal;font-size:10.5px;font-weight:600;letter-spacing:.04em;padding:3px 8px;border-radius:6px;background:var(--l3);color:var(--dim)}
@@ -62,7 +62,7 @@ button{cursor:pointer}
 .lnk{height:30px;padding:0 12px;border-radius:8px;background:var(--l3);font-size:12.5px;font-weight:500;color:var(--mute)}
 .lnk:hover{background:var(--l4);color:var(--ink)}.lnk.rm:hover{color:var(--red)}
 .add{display:flex;align-items:center;gap:12px;width:100%;height:44px;padding:0 12px;margin-top:4px;border-radius:12px;background:var(--l1);color:var(--mute);font-size:14px;font-weight:500}
-.add:hover,.add[aria-expanded=true]{background:var(--l2);color:var(--ember)}
+.add:hover,.add[aria-expanded=true]{background:var(--l2);color:var(--ink)}
 .addl{margin-top:4px;padding:4px;border-radius:12px;background:var(--l1)}
 .addl .ih{height:40px;font-size:14px;color:#c9c9cf}
 .addl .none{padding:10px;color:var(--mute);font-size:13px}
@@ -78,15 +78,15 @@ button{cursor:pointer}
 .prog{height:2px;overflow:hidden;flex:none;margin:0 -16px}.prog i{display:block;height:100%;width:0;background:var(--ember);transition:width .2s}
 .tb{display:flex;align-items:center;gap:14px;flex-wrap:wrap;padding:18px 6px 18px}
 .tt{flex:1 1 260px}
-.tt h1{margin:0;font-size:18px;font-weight:600;letter-spacing:-.01em;line-height:1.3}
-.mtitle{margin:3px 0 0;display:flex;flex-wrap:wrap;gap:2px 14px;color:var(--mute);font-size:12.5px}
+.tt h1{margin:0;font-size:22px;font-weight:500;letter-spacing:-.01em;line-height:1.3}
+.mtitle{margin:4px 0 0;display:flex;flex-wrap:wrap;gap:2px 14px;color:var(--mute);font-size:13px}
 .mtitle span{display:inline-flex;align-items:center;gap:7px}
 .seg{flex:none;display:flex;gap:2px;padding:4px;border-radius:12px;background:var(--l2);overflow-x:auto;scrollbar-width:none;max-width:100%}
 .seg::-webkit-scrollbar{display:none}
 .seg button{flex:none;height:30px;min-width:40px;padding:0 10px;border-radius:8px;background:none;color:var(--mute);font-weight:500;font-size:13px}
 .seg button:hover{color:var(--ink);background:var(--l3)}
 .seg button.on{background:var(--l4);color:var(--ink)}
-.btn{display:inline-flex;align-items:center;gap:8px;height:38px;padding:0 16px;border-radius:12px;font-weight:500;font-size:13.5px;background:#f2f2f4;color:#0b0b0d;white-space:nowrap}
+.btn{display:inline-flex;align-items:center;gap:8px;height:40px;padding:0 18px;border-radius:999px;font-weight:500;font-size:13.5px;background:#f2f2f4;color:#0b0b0d;white-space:nowrap}
 .btn:hover{background:#fff}.btn:disabled{opacity:.55}
 .btn.spin svg{animation:rot 1s linear infinite}
 @keyframes rot{to{transform:rotate(360deg)}}
@@ -96,7 +96,7 @@ button{cursor:pointer}
 .stat.on{background:var(--l4)}
 .stat small{display:flex;align-items:center;gap:8px;color:var(--mute);font-size:12px;font-weight:500}
 .stat small i{width:7px;height:7px;border-radius:50%}
-.stat b{font:300 clamp(26px,3.4vw,36px)/1.1 var(--disp);letter-spacing:-.03em;margin-top:6px;font-variant-numeric:tabular-nums}
+.stat b{font:400 clamp(26px,3.2vw,34px)/1.1 var(--disp);letter-spacing:-.02em;margin-top:6px;font-variant-numeric:tabular-nums}
 .tools{display:flex;flex-wrap:wrap;gap:8px;padding:10px 0}
 .search{flex:1 1 220px;display:flex;align-items:center;gap:8px;height:40px;padding:0 14px;border-radius:12px;background:var(--l2)}
 .search:hover,.search:focus-within{background:var(--l3)}
@@ -114,8 +114,8 @@ button{cursor:pointer}
 .row.head{color:var(--dim);font-size:12px;font-weight:500;padding-block:11px;background:var(--l2)}
 .list>.row.head{margin-bottom:2px}
 .row:not(.head):hover{background:var(--l3)}
-.row.fresh{background:linear-gradient(90deg,rgba(255,107,26,.12),var(--l2) 55%)}
-.row.fresh:hover{background:linear-gradient(90deg,rgba(255,107,26,.14),var(--l3) 55%)}
+.row.fresh{background:var(--l3)}
+.row.fresh:hover{background:var(--l4)}
 .r{text-align:right}
 .d{width:10px;height:10px;border-radius:50%}
 .d.up{background:var(--green);box-shadow:0 0 8px var(--green)}.d.dn{background:var(--red);box-shadow:0 0 8px var(--red)}.d.mx{background:var(--grey)}
@@ -123,16 +123,16 @@ button{cursor:pointer}
 @keyframes beat{50%{transform:scale(1.35)}}
 .coin{font-size:15px}
 .coin a{color:var(--ink);text-decoration:none;font-weight:500}
-.coin a:hover{color:#ff8a3d}
-.new{font:600 10px Inter;letter-spacing:.06em;padding:2px 6px;border-radius:5px;background:var(--ember);color:#fff;margin-left:8px;vertical-align:2px}
-.pill{display:inline-flex;justify-content:center;min-width:92px;padding:5px 10px;border-radius:999px;font:500 12.5px var(--mono);white-space:nowrap}
-.pill.up{color:var(--green);background:rgba(61,220,151,.10)}
-.pill.dn{color:var(--red);background:rgba(255,92,92,.10)}
+.coin a:hover{color:#fff;text-decoration:underline;text-underline-offset:3px}
+.new{font:600 10px Inter;letter-spacing:.06em;padding:2px 7px;border-radius:999px;background:#f2f2f2;color:#000;margin-left:8px;vertical-align:2px}
+.pill{display:inline-flex;justify-content:center;min-width:92px;padding:5px 10px;border-radius:999px;font:500 13px var(--mono);white-space:nowrap}
+.pill.up{color:var(--green);background:rgba(61,220,151,.08)}
+.pill.dn{color:var(--red);background:rgba(255,92,92,.08)}
 .pill.mx{color:var(--mute);background:var(--l3)}
-.num{font:500 13.5px var(--mono);white-space:nowrap}
+.num{font:400 14px var(--mono);white-space:nowrap}
 .up-t{color:var(--green)}.dn-t{color:var(--red)}.mute{color:var(--mute)}
 .empty{padding:64px 20px;text-align:center;color:var(--mute);background:var(--l2)}
-.empty b{display:block;color:var(--ink);font:300 24px var(--disp);letter-spacing:-.02em;margin-bottom:6px}
+.empty b{display:block;color:var(--ink);font:400 22px var(--disp);letter-spacing:-.02em;margin-bottom:6px}
 .err{padding:12px 14px;border-radius:12px;background:rgba(255,92,92,.10);color:#ffb3b3;font-size:14px;margin:0 0 10px}
 .mfoot{margin-top:auto;padding:16px 6px 0;color:var(--dim);font-size:12px;display:flex;justify-content:space-between;gap:12px}
 
@@ -159,7 +159,7 @@ button{cursor:pointer}
 <div class="app">
   <aside class="side">
     <div class="logo">
-      <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke-width="2" stroke-linecap="round"><path d="M2 17C7 17 9 6 14 7s5 6 8 5" stroke="#ff6b1a"/><path d="M2 9c6 0 9 4 12 5s5 1 8-1" stroke="#ececef" opacity=".55"/></svg>
+      <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke-width="2" stroke-linecap="round"><path d="M2 17C7 17 9 6 14 7s5 6 8 5" stroke="#f2f2f2"/><path d="M2 9c6 0 9 4 12 5s5 1 8-1" stroke="#f2f2f2" opacity=".4"/></svg>
       Crossover
     </div>
     <div class="sec">
@@ -203,7 +203,7 @@ button{cursor:pointer}
       <section class="stats">
         <button class="stat" data-f="up"><small><i style="background:var(--green)"></i>Bullish</small><b id="sUp">–</b></button>
         <button class="stat" data-f="dn"><small><i style="background:var(--red)"></i>Bearish</small><b id="sDn">–</b></button>
-        <button class="stat" data-f="fresh"><small><i style="background:var(--ember)"></i>Just crossed</small><b id="sFresh">–</b></button>
+        <button class="stat" data-f="fresh"><small><i style="background:#f2f2f2"></i>Just crossed</small><b id="sFresh">–</b></button>
       </section>
       <div class="tools">
         <label class="search">
