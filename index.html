@@ -141,16 +141,13 @@ button{cursor:pointer}
 .row:not(.head){cursor:pointer}
 .cb{background:none;padding:0;font-weight:500;font-size:15px;color:var(--ink);text-align:left}
 .cb:hover{text-decoration:underline;text-underline-offset:3px}
-.ov{position:fixed;inset:0;z-index:50;display:grid;place-items:center;padding:clamp(10px,3vw,40px);background:rgba(0,0,0,.72);backdrop-filter:blur(6px);animation:fade .18s ease}
-@keyframes fade{from{opacity:0}}
-.frame{position:relative;width:min(1180px,100%);max-height:calc(100vh - 20px);overflow:auto;border-radius:20px;padding:clamp(18px,3.4vw,52px);
-  background:radial-gradient(60% 50% at 20% 0%,rgba(190,190,190,.55),transparent 70%),radial-gradient(45% 40% at 85% 100%,rgba(200,200,200,.45),transparent 70%),
-  radial-gradient(30% 25% at 95% 10%,rgba(120,120,120,.4),transparent 70%),linear-gradient(160deg,#2b2b2b,#141414 55%,#1e1e1e);animation:rise .22s ease}
-@keyframes rise{from{transform:translateY(10px);opacity:0}}
-.frame::before{content:"";position:absolute;inset:0;border-radius:inherit;pointer-events:none;opacity:.35;
-  background:repeating-linear-gradient(115deg,transparent 0 22px,rgba(255,255,255,.05) 22px 24px);-webkit-mask:radial-gradient(70% 60% at 30% 0%,#000,transparent);mask:radial-gradient(70% 60% at 30% 0%,#000,transparent)}
-.card{position:relative;border-radius:18px;background:#0a0a0a;padding:0 6px 6px;box-shadow:0 30px 80px rgba(0,0,0,.55)}
-.chd{display:flex;align-items:center;gap:12px;height:58px;padding:0 18px 0 22px}
+.row.open{background:var(--l3)}
+.row .cv{display:inline-block;margin-left:8px;color:var(--dim);transition:transform .2s;vertical-align:-1px}
+.row.open .cv{transform:rotate(180deg);color:var(--ink)}
+.det{background:#0a0a0a;padding:0 6px 6px;animation:drop .22s ease}
+@keyframes drop{from{opacity:0;transform:translateY(-6px)}}
+.card{position:relative}
+.chd{display:flex;align-items:center;gap:14px;height:52px;padding:0 10px 0 22px}
 .chd .brand{display:flex;align-items:center;gap:8px;font-size:16px;font-weight:500}
 .chd .brand b{font-weight:500;color:var(--mute)}
 .chd .sp{flex:1}
@@ -190,6 +187,7 @@ button{cursor:pointer}
   .row{grid-template-columns:10px minmax(0,1fr) 64px 64px auto;gap:10px;padding:14px 12px}
   .row .num{font-size:12.5px}.row.head{font-size:11px}
   .pill{min-width:82px;padding:4px 8px;font-size:12px}
+  .coin{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.row .cv{display:none}.new{margin-left:6px}
   .search{flex:1 1 100%}.tools .sel{flex:1 1 0}
   .tb{padding:14px 2px}
 }
@@ -268,15 +266,14 @@ button{cursor:pointer}
   </main>
 </div>
 
-<div class="ov" id="ov" hidden>
-  <div class="frame" role="dialog" aria-modal="true" aria-labelledby="dTitle">
+<template id="detTpl">
+  <div class="det" id="det">
     <div class="card">
       <div class="chd">
-        <div class="brand"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke-width="2" stroke-linecap="round"><path d="M2 17C7 17 9 6 14 7s5 6 8 5" stroke="#f2f2f2"/><path d="M2 9c6 0 9 4 12 5s5 1 8-1" stroke="#f2f2f2" opacity=".4"/></svg><span id="dTitle">Crossover</span></div>
-        <div class="sp"></div>
         <span class="ctx" id="dCtx"></span>
-        <a id="dLink" href="#" target="_blank" rel="noopener">Binance ↗</a>
-        <button class="x" id="dClose" aria-label="Close">×</button>
+        <div class="sp"></div>
+        <a id="dLink" href="#" target="_blank" rel="noopener">Open on Binance ↗</a>
+        <button class="x" id="dClose" aria-label="Close details">×</button>
       </div>
       <div class="cgrid">
         <section class="pnl">
@@ -295,8 +292,7 @@ button{cursor:pointer}
       </div>
     </div>
   </div>
-</div>
-
+</template>
 <script>
 {
 const API = 'https://fapi.binance.com';
@@ -504,7 +500,6 @@ function compute() {
     const a = analyse(s, now); if (!a) continue;
     results.push({ sym: s.sym, base: s.base, chg: s.chg, state: a.state, known: a.known, since: a.since, sinceChg: a.sinceChg });
   }
-  if (detailSym) paintDetail();
 }
 
 /* ---------- render ---------- */
@@ -515,7 +510,7 @@ function fmtAge(ms) {
   return h < 48 ? `${h}h ${String(m % 60).padStart(2, '0')}m` : `${Math.floor(h / 24)}d ${h % 24}h`;
 }
 const pct = v => (v >= 0 ? '+' : '') + v.toFixed(2) + '%';
-const cls = v => v == null || isNaN(v) ? 'mute' : v >= 0 ? 'up-t' : 'dn-t';
+const cls = v => v == null || isNaN(v) || Math.abs(v) < 0.005 ? 'mute' : v > 0 ? 'up-t' : 'dn-t';
 
 function render() {
   const now = Date.now(), freshMin = 15, freshMs = freshMin * 60000;
@@ -537,11 +532,12 @@ function render() {
   }
   $('rows').innerHTML = rows.map(r => `<div class="row${r.isFresh ? ' fresh' : ''}" data-sym="${esc(r.sym)}">
       <i class="d ${r.state}"></i>
-      <div class="coin"><button class="cb" data-sym="${esc(r.sym)}">${esc(r.base)}</button>${r.isFresh ? '<span class="new">NEW</span>' : ''}</div>
+      <div class="coin"><button class="cb" aria-label="Show details for ${esc(r.base)}">${esc(r.base)}<svg class="cv" width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="m6 9 6 6 6-6"/></svg></button>${r.isFresh ? '<span class="new">NEW</span>' : ''}</div>
       <div class="num r ${cls(r.chg)}">${r.chg == null ? '–' : pct(r.chg)}</div>
       <div class="num r ${r.known ? cls(r.sinceChg) : 'mute'}">${r.known ? pct(r.sinceChg) : '–'}</div>
       <div class="r"><span class="pill ${r.state}" data-since="${r.since}" data-pre="${r.known ? '' : '> '}">${r.known ? '' : '&gt; '}${fmtAge(r.age)}</span></div>
     </div>`).join('');
+  placeDetail();
 }
 /* ---------- timers ---------- */
 setInterval(() => {
@@ -569,15 +565,22 @@ function fmtNum(v) {
 }
 const fmtLine = (v, px) => px ? fmtNum(v) : (isNaN(v) ? '–' : Math.abs(v) >= 1 ? v.toFixed(2) : v.toPrecision(3));
 let dData = null;
-function openDetail(sym) {
-  detailSym = sym; $('ov').hidden = false; document.body.style.overflow = 'hidden';
-  paintDetail(); $('dClose').focus();
+const det = document.getElementById('detTpl').content.firstElementChild;
+const $d = id => det.querySelector('#' + id);
+function openDetail(sym) { detailSym = detailSym === sym ? null : sym; if (!detailSym) dData = null; render(); }
+function closeDetail() { detailSym = null; dData = null; render(); }
+// Put the dropdown under its row after every render
+function placeDetail() {
+  det.remove();
+  if (!detailSym) return;
+  const r = [...$('rows').querySelectorAll('.row[data-sym]')].find(x => x.dataset.sym === detailSym);
+  if (!r) return;
+  r.classList.add('open'); r.setAttribute('aria-expanded', 'true'); r.after(det); paintDetail();
 }
-function closeDetail() { detailSym = null; dData = null; $('ov').hidden = true; document.body.style.overflow = ''; }
 function paintDetail() {
   const s = cache.find(x => x.sym === detailSym), now = Date.now();
   const a = s && analyse(s, now);
-  if (!a) { closeDetail(); return; }
+  if (!a) { detailSym = null; det.remove(); return; }
   const id = sel[0], L = LINES[id](a.d, params[id]);
   const st = a.state, col = st === 'up' ? 'up-t' : st === 'dn' ? 'dn-t' : 'mute';
   const price = a.d.c[a.last], crossPx = a.d.c[a.i];
@@ -589,14 +592,13 @@ function paintDetail() {
   const since = a.d.c.slice(a.i, a.last + 1);
   const best = st === 'dn' ? (Math.min(...since) - crossPx) / crossPx * 100 : (Math.max(...since) - crossPx) / crossPx * 100;
   const word = x => x === 'up' ? 'Bullish' : x === 'dn' ? 'Bearish' : 'Mixed';
-  $('dTitle').textContent = s.base;
-  $('dCtx').textContent = `${sel.map(x => SIGS[x].label(params[x])).join(' + ')} · ${tf}`;
-  $('dLink').href = `https://www.binance.com/en/futures/${encodeURIComponent(s.sym)}`;
-  $('dH').textContent = st === 'mx' ? 'Signals disagree' : `${word(st)} since the cross`;
-  $('dSince').textContent = a.known ? pct(a.sinceChg) : '–';
-  $('dSince').className = a.known ? cls(a.sinceChg) : 'mute';
-  $('dPrice').textContent = fmtNum(price);
-  $('dPrice').className = '';
+  $d('dCtx').textContent = `${sel.map(x => SIGS[x].label(params[x])).join(' + ')} · ${tf}`;
+  $d('dLink').href = `https://www.binance.com/en/futures/${encodeURIComponent(s.sym)}`;
+  $d('dH').textContent = st === 'mx' ? 'Signals disagree' : `${word(st)} since the cross`;
+  $d('dSince').textContent = a.known ? pct(a.sinceChg) : '–';
+  $d('dSince').className = a.known ? cls(a.sinceChg) : 'mute';
+  $d('dPrice').textContent = fmtNum(price);
+  $d('dPrice').className = '';
   const rows = [
     ['Signal', 'now', `<b class="${col}">${word(st)}</b>`],
     ['In for', a.known ? '' : 'over the loaded candles', `<b data-since="${a.since}" data-pre="${a.known ? '' : '> '}">${a.known ? '' : '&gt; '}${fmtAge(now - a.since)}</b>`],
@@ -608,18 +610,18 @@ function paintDetail() {
     ['Best move', 'since cross', `<b class="${a.known ? cls(best) : 'mute'}">${a.known ? pct(best) : '–'}</b>`],
     ['Last signal', prevOk ? word(prevState).toLowerCase() + ' run' : '', `<b class="${prevOk ? cls(prevChg) : 'mute'}">${prevOk ? pct(prevChg) : '–'}</b>`],
   ];
-  $('dList').innerHTML = rows.map(([n, q, v]) => `<div><span>${esc(n)}${q ? `<em>${esc(q)}</em>` : ''}</span>${v}</div>`).join('');
+  $d('dList').innerHTML = rows.map(([n, q, v]) => `<div><span>${esc(n)}${q ? `<em>${esc(q)}</em>` : ''}</span>${v}</div>`).join('');
   // chart window: from just before the cross to now (max 80 candles, min 14)
   let from = Math.max(0, a.i - 1);
   from = Math.min(from, a.last - 13); from = Math.max(from, a.last - 79, 0);
   const A = L.a.slice(from, a.last + 1), B = L.b.slice(from, a.last + 1);
   dData = { A, B };
-  $('dLa').textContent = `${L.an} ${fmtLine(A[A.length - 1], L.px)}`;
-  $('dLb').textContent = `${L.bn} ${fmtLine(B[B.length - 1], L.px)}`;
+  $d('dLa').textContent = `${L.an} ${fmtLine(A[A.length - 1], L.px)}`;
+  $d('dLb').textContent = `${L.bn} ${fmtLine(B[B.length - 1], L.px)}`;
   drawChart();
 }
 function drawChart() {
-  const svg = $('dSvg'); if (!dData || $('ov').hidden) return;
+  const svg = $d('dSvg'); if (!dData || !det.isConnected) return;
   const W = svg.clientWidth, H = svg.clientHeight; if (!W || !H) return;
   const { A, B } = dData, n = A.length;
   const vals = [...A, ...B].filter(v => !isNaN(v));
@@ -640,11 +642,12 @@ function drawChart() {
     ${eb ? `<circle cx="${eb[0]}" cy="${eb[1]}" r="3.5" fill="#8a8a8a"/>` : ''}
     ${ea ? `<circle cx="${ea[0]}" cy="${ea[1]}" r="5" fill="#f2f2f2"/>` : ''}`;
 }
-const chartRO = new ResizeObserver(drawChart); chartRO.observe($('dChart'));
-$('rows').addEventListener('click', e => { const r = e.target.closest('[data-sym]'); if (r) openDetail(r.dataset.sym); });
-$('dClose').addEventListener('click', closeDetail);
-$('ov').addEventListener('click', e => { if (e.target === $('ov')) closeDetail(); });
-document.addEventListener('keydown', e => { if (e.key === 'Escape' && !$('ov').hidden) closeDetail(); });
+const chartRO = new ResizeObserver(drawChart); chartRO.observe(det.querySelector('#dChart'));
+$('rows').addEventListener('click', e => {
+  if (e.target.closest('.det')) { if (e.target.closest('#dClose')) closeDetail(); return; }
+  const r = e.target.closest('.row[data-sym]'); if (r) openDetail(r.dataset.sym);
+});
+document.addEventListener('keydown', e => { if (e.key === 'Escape' && detailSym) closeDetail(); });
 
 /* ---------- events ---------- */
 $('active').addEventListener('click', e => {
