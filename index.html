@@ -174,6 +174,42 @@ button{cursor:pointer}
 .dl div b{font-weight:400;white-space:nowrap}
 @media(max-width:820px){.cgrid{grid-template-columns:minmax(0,1fr)}.pnl{padding:20px}.chart{height:220px}.chd .ctx{display:none}}
 
+/* Alerts */
+.bell{display:inline-grid;place-items:center;width:28px;height:28px;margin:-4px 6px -4px -6px;border-radius:8px;background:none;color:var(--dim);vertical-align:middle}
+.bell:hover{background:var(--l4);color:var(--ink)}
+.bell.on{color:var(--ink)}
+.bell.on svg{fill:currentColor}
+.am{position:fixed;inset:0;z-index:60;display:grid;place-items:center;padding:16px;background:rgba(0,0,0,.6);backdrop-filter:blur(4px);animation:fade .15s ease}
+@keyframes fade{from{opacity:0}}
+.ab{width:min(440px,100%);max-height:calc(100vh - 32px);overflow:auto;border-radius:18px;background:var(--l2);padding:22px;box-shadow:0 30px 80px rgba(0,0,0,.6);display:grid;gap:18px;animation:drop .2s ease}
+.ab h2{margin:0;font-size:18px;font-weight:500}
+.ab .sub{margin:4px 0 0;color:var(--mute);font-size:13px}
+.ab h4{margin:0 0 8px;font-size:12px;font-weight:500;color:var(--mute)}
+.chs{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:6px}
+.chn{display:flex;align-items:center;gap:10px;height:46px;padding:0 12px;border-radius:12px;background:var(--l3);font-size:14px;font-weight:500;text-align:left;color:var(--ink)}
+.chn:hover{background:var(--l4)}
+.chn.on{background:#f2f2f2;color:#000}
+.chn[disabled]{cursor:default;color:var(--dim);background:var(--l1)}
+.chn em{margin-left:auto;font-style:normal;font-size:10.5px;font-weight:600;padding:2px 7px;border-radius:999px;background:var(--l3);color:var(--dim)}
+.chn .ck{margin-left:auto;font-size:13px}
+.tfc{display:flex;flex-wrap:wrap;gap:6px}
+.tfc button,.dirs button{height:34px;min-width:44px;padding:0 12px;border-radius:9px;background:var(--l3);color:var(--mute);font-size:13px;font-weight:500}
+.tfc button:hover,.dirs button:hover{background:var(--l4);color:var(--ink)}
+.tfc button.on,.dirs button.on{background:#f2f2f2;color:#000}
+.dirs{display:flex;gap:6px}
+.ab .note{margin:0;color:var(--dim);font-size:12px}
+.ab .msg{margin:0;color:#ffb3b3;font-size:13px}
+.abt{display:flex;gap:8px;align-items:center}
+.abt .sp{flex:1}
+.ghost{height:40px;padding:0 16px;border-radius:999px;background:var(--l3);color:var(--mute);font-size:13.5px;font-weight:500}
+.ghost:hover{background:var(--l4);color:var(--ink)}
+.ghost.rm:hover{color:var(--red)}
+.toasts{position:fixed;right:16px;bottom:16px;z-index:70;display:grid;gap:8px;width:min(340px,calc(100vw - 32px))}
+.toast{display:flex;gap:12px;align-items:flex-start;padding:14px 16px;border-radius:14px;background:var(--l3);box-shadow:0 20px 50px rgba(0,0,0,.5);animation:drop .2s ease;font-size:13.5px}
+.toast b{display:block;font-weight:500}
+.toast span{color:var(--mute);font-size:12.5px}
+.toast .d{margin-top:5px;flex:none}
+
 @media(max-width:860px){
   .app{grid-template-columns:minmax(0,1fr)}
   .side{position:static;height:auto}
@@ -266,6 +302,20 @@ button{cursor:pointer}
   </main>
 </div>
 
+<div class="am" id="am" hidden>
+  <div class="ab" role="dialog" aria-modal="true" aria-labelledby="aTitle">
+    <div><h2 id="aTitle">Alert</h2><p class="sub" id="aSub"></p></div>
+    <div><h4>Notify me via</h4><div class="chs" id="aCh"></div></div>
+    <div><h4>Timeframes</h4><div class="tfc" id="aTf"></div></div>
+    <div><h4>When it crosses</h4><div class="dirs" id="aDir">
+      <button data-dir="both">Up or down</button><button data-dir="up">Up only</button><button data-dir="dn">Down only</button>
+    </div></div>
+    <p class="note">Browser alerts work while Crossover is open in a tab. Telegram, email and WhatsApp will reach you even when it's closed.</p>
+    <p class="msg" id="aMsg" hidden></p>
+    <div class="abt"><button class="ghost rm" id="aDel" hidden>Remove alert</button><div class="sp"></div><button class="ghost" id="aCancel">Cancel</button><button class="btn" id="aSave">Save alert</button></div>
+  </div>
+</div>
+<div class="toasts" id="toasts" aria-live="polite"></div>
 <template id="detTpl">
   <div class="det" id="det">
     <div class="card">
@@ -471,16 +521,17 @@ async function scan() {
   scanning = false; $('go').disabled = false; $('go').classList.remove('spin');
   nextAt = Date.now() + 60000;
   render();
+  checkAlerts();
   if (myTf !== tf) scan();
 }
 
 // Full signal state for one coin from its cached candles
-function analyse(s, now) {
+function analyse(s, now, selX = sel, parX = params) {
   let k = s.kl;
   if (k.length && k[k.length - 1][6] > now) k = k.slice(0, -1); // closed candles only
   if (k.length < 30) return null;
   const d = { c: k.map(x => +x[4]), h: k.map(x => +x[2]), l: k.map(x => +x[3]) };
-  const st = sel.map(id => SIGS[id].calc(d, params[id]));
+  const st = selX.map(id => SIGS[id].calc(d, parX[id]));
   const comb = d.c.map((_, i) => {
     let up = 0, dn = 0;
     for (const a of st) { if (a[i] === null || a[i] === undefined) return null; a[i] ? up++ : dn++; }
@@ -537,7 +588,7 @@ function render() {
   }
   $('rows').innerHTML = rows.map(r => `<div class="row${r.isFresh ? ' fresh' : ''}" data-sym="${esc(r.sym)}">
       <i class="d ${r.state}"></i>
-      <div class="coin"><button class="cb" aria-label="Show details for ${esc(r.base)}">${esc(r.base)}<svg class="cv" width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="m6 9 6 6 6-6"/></svg></button>${r.isFresh ? '<span class="new">NEW</span>' : ''}</div>
+      <div class="coin"><button class="bell${alerts[r.sym] ? ' on' : ''}" data-bell="${esc(r.sym)}" aria-label="Alert for ${esc(r.base)}" title="${alerts[r.sym] ? 'Edit alert' : 'Set alert'}">${BELL}</button><button class="cb" aria-label="Show details for ${esc(r.base)}">${esc(r.base)}<svg class="cv" width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="m6 9 6 6 6-6"/></svg></button>${r.isFresh ? '<span class="new">NEW</span>' : ''}</div>
       <div class="num r ${cls(r.chg)}">${r.chg == null ? '–' : pct(r.chg)}</div>
       <div class="num r ${r.known ? cls(r.sinceChg) : 'mute'}">${r.known ? pct(r.sinceChg) : '–'}</div>
       <div class="r"><span class="pill ${r.state}" data-since="${r.since}" data-pre="${r.known ? '' : '> '}">${r.known ? '' : '&gt; '}${fmtAge(r.age)}</span></div>
@@ -646,9 +697,109 @@ function drawChart() {
 const chartRO = new ResizeObserver(drawChart); chartRO.observe(det.querySelector('#dChart'));
 $('rows').addEventListener('click', e => {
   if (e.target.closest('.det')) { if (e.target.closest('#dClose')) closeDetail(); return; }
+  const bell = e.target.closest('[data-bell]'); if (bell) { openAlert(bell.dataset.bell); return; }
   const r = e.target.closest('.row[data-sym]'); if (r) openDetail(r.dataset.sym);
 });
 document.addEventListener('keydown', e => { if (e.key === 'Escape' && detailSym) closeDetail(); });
+
+/* ---------- alerts ---------- */
+const BELL = '<svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M6 8a6 6 0 0 1 12 0c0 7 3 9 3 9H3s3-2 3-9"/><path d="M10.3 21a1.94 1.94 0 0 0 3.4 0"/></svg>';
+const CHANNELS = [
+  { id: 'browser', name: 'Browser', ready: true },
+  { id: 'telegram', name: 'Telegram' },
+  { id: 'email', name: 'Email' },
+  { id: 'whatsapp', name: 'WhatsApp' },
+];
+let alerts = {};
+try { alerts = JSON.parse(localStorage.getItem('crossoverAlerts') || '{}') || {}; } catch (e) {}
+const saveAlerts = () => { try { localStorage.setItem('crossoverAlerts', JSON.stringify(alerts)); } catch (e) {} };
+let draft = null;
+
+function openAlert(sym) {
+  const c = cache.find(x => x.sym === sym); if (!c) return;
+  const ex = alerts[sym];
+  draft = ex ? JSON.parse(JSON.stringify(ex)) : { sym, base: c.base, ch: ['browser'], tfs: [tf], dir: 'both',
+    sel: [...sel], params: JSON.parse(JSON.stringify(Object.fromEntries(sel.map(id => [id, params[id]])))), last: {} };
+  $('aTitle').textContent = `Alert for ${c.base}`;
+  $('aSub').textContent = `When ${draft.sel.map(id => SIGS[id].label(draft.params[id])).join(' + ')} crosses`;
+  $('aDel').hidden = !ex; $('aMsg').hidden = true;
+  paintAlert(); $('am').hidden = false; $('aSave').focus();
+}
+function paintAlert() {
+  $('aCh').innerHTML = CHANNELS.map(c => c.ready
+    ? `<button class="chn${draft.ch.includes(c.id) ? ' on' : ''}" data-ch="${c.id}" aria-pressed="${draft.ch.includes(c.id)}">${c.name}<span class="ck">${draft.ch.includes(c.id) ? '✓' : ''}</span></button>`
+    : `<button class="chn" disabled>${c.name}<em>Soon</em></button>`).join('');
+  $('aTf').innerHTML = TFS.map(t => `<button class="${draft.tfs.includes(t) ? 'on' : ''}" data-atf="${t}" aria-pressed="${draft.tfs.includes(t)}">${t}</button>`).join('');
+  for (const b of $('aDir').children) b.classList.toggle('on', b.dataset.dir === draft.dir);
+}
+const closeAlert = () => { $('am').hidden = true; draft = null; };
+$('aCh').addEventListener('click', e => {
+  const b = e.target.closest('[data-ch]'); if (!b) return;
+  const id = b.dataset.ch; draft.ch = draft.ch.includes(id) ? draft.ch.filter(x => x !== id) : [...draft.ch, id]; paintAlert();
+});
+$('aTf').addEventListener('click', e => {
+  const b = e.target.closest('[data-atf]'); if (!b) return;
+  const t = b.dataset.atf; draft.tfs = draft.tfs.includes(t) ? draft.tfs.filter(x => x !== t) : [...draft.tfs, t]; paintAlert();
+});
+$('aDir').addEventListener('click', e => { const b = e.target.closest('[data-dir]'); if (b) { draft.dir = b.dataset.dir; paintAlert(); } });
+$('aCancel').addEventListener('click', closeAlert);
+$('am').addEventListener('click', e => { if (e.target === $('am')) closeAlert(); });
+$('aDel').addEventListener('click', () => { delete alerts[draft.sym]; saveAlerts(); closeAlert(); render(); toast(null, 'Alert removed', ''); });
+$('aSave').addEventListener('click', async () => {
+  const msg = t => { $('aMsg').textContent = t; $('aMsg').hidden = false; };
+  if (!draft.ch.length) return msg('Choose how you want to be notified.');
+  if (!draft.tfs.length) return msg('Choose at least one timeframe.');
+  let blocked = false;
+  if (draft.ch.includes('browser') && 'Notification' in window && Notification.permission !== 'granted') {
+    try { await Notification.requestPermission(); } catch (e) {}
+    blocked = Notification.permission !== 'granted';
+  }
+  draft.tfs = TFS.filter(t => draft.tfs.includes(t));
+  const sym = draft.sym; alerts[sym] = draft; saveAlerts();
+  closeAlert(); render();
+  toast(null, `Alert set for ${alerts[sym].base}`, blocked
+    ? 'Your browser is blocking notifications, so alerts will show here in Crossover. Allow notifications in your browser\u2019s site settings to get them outside the tab.'
+    : alerts[sym].tfs.join(' · '));
+  checkAlerts();
+});
+document.addEventListener('keydown', e => { if (e.key === 'Escape' && !$('am').hidden) closeAlert(); });
+
+function toast(state, title, body) {
+  const t = document.createElement('div'); t.className = 'toast';
+  t.innerHTML = `${state ? `<i class="d ${state}"></i>` : ''}<div><b></b><span></span></div>`;
+  t.querySelector('b').textContent = title; t.querySelector('span').textContent = body;
+  $('toasts').appendChild(t); setTimeout(() => t.remove(), 8000);
+}
+function beep() {
+  try { const A = new (window.AudioContext || window.webkitAudioContext)(), o = A.createOscillator(), g = A.createGain();
+    o.frequency.value = 880; g.gain.setValueAtTime(.08, A.currentTime); g.gain.exponentialRampToValueAtTime(.0001, A.currentTime + .4);
+    o.connect(g); g.connect(A.destination); o.start(); o.stop(A.currentTime + .4); } catch (e) {}
+}
+let checking = false;
+async function checkAlerts() {
+  if (checking || !Object.keys(alerts).length) return;
+  checking = true;
+  const now = Date.now();
+  for (const a of Object.values(alerts)) {
+    for (const t of a.tfs) {
+      try {
+        let item = t === tf ? cache.find(x => x.sym === a.sym) : null;
+        if (!item) item = { kl: await getJSON(`${API}/fapi/v1/klines?symbol=${encodeURIComponent(a.sym)}&interval=${t}&limit=${LIMIT}`) };
+        const r = analyse(item, now, a.sel, a.params); if (!r) continue;
+        const prev = a.last[t];
+        a.last[t] = { state: r.state, since: r.since };
+        if (prev && prev.since !== r.since && r.state !== 'mx' && (a.dir === 'both' || a.dir === r.state)) {
+          const dirW = r.state === 'up' ? 'up ↑' : 'down ↓', label = a.sel.map(id => SIGS[id].label(a.params[id])).join(' + ');
+          toast(r.state, `${a.base} crossed ${dirW}`, `${label} · ${t}`); beep();
+          if (a.ch.includes('browser') && 'Notification' in window && Notification.permission === 'granted') {
+            try { new Notification(`${a.base} crossed ${dirW}`, { body: `${label} · ${t}`, tag: `${a.sym}-${t}` }); } catch (e) {}
+          }
+        }
+      } catch (e) {}
+    }
+  }
+  saveAlerts(); checking = false;
+}
 
 /* ---------- events ---------- */
 $('active').addEventListener('click', e => {
