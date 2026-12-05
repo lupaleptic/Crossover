@@ -2,7 +2,7 @@
 <html lang="en">
 <head>
 <meta charset="utf-8">
-<meta name="build" content="b22">
+<meta name="build" content="b23">
 <script>
 // fetch a fresh copy; if it is a newer build than this one, refresh into it
 if (location.protocol.startsWith('http')) fetch(location.pathname, { cache: 'reload' }).then(r => r.text()).then(t => {
@@ -301,12 +301,10 @@ body{font-weight:400;letter-spacing:.01em}
 .x{background:var(--l2);box-shadow:none}
 .tile[aria-pressed=true]{background:var(--l3)}
 
-/* no title over the tiles; active tiles get a small green "Active" above their dot, outside the box */
+/* no title over the tiles; active tiles get a small green "Active" next to their dot */
 .tt h1,.tt .mtitle{display:none}
 .tb{padding-bottom:6px}
-.tiles{padding-top:22px}
-.tile{overflow:visible}
-.tile::after{content:'Active';position:absolute;right:8px;top:-20px;font-size:11px;letter-spacing:.02em;color:var(--green);opacity:0;transform:translateY(3px);transition:opacity .2s,transform .2s;pointer-events:none}
+.tile::after{content:'Active';position:absolute;right:25px;top:8px;font-size:11px;line-height:15px;letter-spacing:.02em;color:var(--green);opacity:0;transform:translateX(4px);transition:opacity .2s,transform .2s;pointer-events:none}
 .tile[aria-pressed=true]::after{opacity:1;transform:none}
 </style>
 </head>
