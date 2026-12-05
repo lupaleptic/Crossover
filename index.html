@@ -2,7 +2,7 @@
 <html lang="en">
 <head>
 <meta charset="utf-8">
-<meta name="build" content="b12">
+<meta name="build" content="b13">
 <script>
 // fetch a fresh copy; if it is a newer build than this one, refresh into it
 if (location.protocol.startsWith('http')) fetch(location.pathname, { cache: 'reload' }).then(r => r.text()).then(t => {
@@ -24,9 +24,9 @@ if (location.protocol.startsWith('http')) fetch(location.pathname, { cache: 'rel
 :root{
   --l0:#000000;   /* shell + sidebar */
   --l1:#0a0a0a;   /* main panel */
-  --l2:#121212;   /* cards, rows */
-  --l3:#0a0a0a;   /* controls, hover */
-  --l4:#121212;   /* selected, pressed */
+  --l2:#0e0e0e;   /* cards, rows */
+  --l3:#121212;   /* controls, hover */
+  --l4:#181818;   /* selected, pressed */
   --ink:#f2f2f2;--mute:#8a8a8a;--dim:#565656;--ember:#f2f2f2;
   --green:#3ddc97;--red:#ff5c5c;--grey:#6b6b72;
   --mono:Inter,system-ui,sans-serif;--disp:Inter,system-ui,sans-serif;
@@ -252,18 +252,6 @@ button{cursor:pointer}
   .tb{padding:14px 2px}
 }
 @media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
-
-/* Three shades only: black #000, panel #0a0a0a, card #121212.
-   Controls inside cards drop back to the panel shade; hover changes text, not shade. */
-.tile:hover{background:var(--l2)}.tile:hover b{color:var(--ink)}
-.ib input[type=number]:hover{background:var(--l3)}
-.lnk:hover,.ghost:hover,.chn:not(.on):hover,.tfc button:not(.on):hover,.dirs button:not(.on):hover{background:var(--l3)}
-.seg button.on{background:var(--ink);color:#000}
-.stat.on{background:var(--l1)}
-.x,.x:hover{background:var(--l2)}
-.bell:hover{background:var(--l1)}
-.chn em{background:var(--l2)}
-.toast{background:var(--l2)}
 </style>
 </head>
 <body>
