@@ -401,7 +401,7 @@ const cmp = (a, b) => a.map((x, i) => isNaN(x) || isNaN(b[i]) ? null : x > b[i])
 
 /* ---------- crossover catalogue ---------- */
 const SIGS = {
-  emaBb: { label: p => `EMA ${p.fast} × BB mid`,
+  emaBb: { label: () => `EMA × BB`,
     params: { fast: ['EMA length', 5], mid: ['Bollinger period', 20] },
     up: p => `EMA ${p.fast} above the Bollinger middle line`, dn: () => 'below it',
     calc: (d, p) => cmp(ema(d.c, p.fast), sma(d.c, p.mid)) },
