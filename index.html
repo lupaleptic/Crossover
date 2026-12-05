@@ -2,7 +2,7 @@
 <html lang="en">
 <head>
 <meta charset="utf-8">
-<meta name="build" content="b8">
+<meta name="build" content="b9">
 <script>
 // fetch a fresh copy; if it is a newer build than this one, refresh into it
 if (location.protocol.startsWith('http')) fetch(location.pathname, { cache: 'reload' }).then(r => r.text()).then(t => {
@@ -22,11 +22,11 @@ if (location.protocol.startsWith('http')) fetch(location.pathname, { cache: 'rel
    COLOUR five black steps, monochrome; green/red only for signals
    TYPE   Inter throughout, regular weight, tabular figures */
 :root{
-  --l0:#000000;   /* shell + sidebar */
+  --l0:#0a0a0a;   /* shell + sidebar */
   --l1:#0a0a0a;   /* main panel */
-  --l2:#0e0e0e;   /* cards, rows */
-  --l3:#121212;   /* controls, hover */
-  --l4:#181818;   /* selected, pressed */
+  --l2:#0a0a0a;   /* cards, rows */
+  --l3:#0a0a0a;   /* controls, hover */
+  --l4:#0a0a0a;   /* selected, pressed */
   --ink:#f2f2f2;--mute:#8a8a8a;--dim:#565656;--ember:#f2f2f2;
   --green:#3ddc97;--red:#ff5c5c;--grey:#6b6b72;
   --mono:Inter,system-ui,sans-serif;--disp:Inter,system-ui,sans-serif;
@@ -251,6 +251,23 @@ button{cursor:pointer}
   .tb{padding:14px 2px}
 }
 @media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+
+/* One surface colour; structure comes from outlines */
+:root{--line:#1f1f1f;--line2:#363636;--sel:#7a7a7a}
+.side{box-shadow:inset -1px 0 0 var(--line)}
+.mc,.tile,.it.open,.ih:hover,.sfoot,.seg,.stat,.search,.sel,.list,.pnl,.x,.ib input[type=number],.lnk,.ghost,.chn,.tfc button,.dirs button,.si em,.chn em,.pill.mx{box-shadow:inset 0 0 0 1px var(--line)}
+.tile:hover,.stat:hover,.search:hover,.search:focus-within,.sel:hover,.x:hover,.ib input[type=number]:hover,.lnk:hover,.ghost:hover,.chn:hover,.tfc button:hover,.dirs button:hover,.bell:hover,.seg button:hover{box-shadow:inset 0 0 0 1px var(--line2)}
+.tile[aria-pressed=true],.stat.on,.seg button.on,.ib input[type=number]:focus{box-shadow:inset 0 0 0 1px var(--sel)}
+.chn.on,.tfc button.on,.dirs button.on{box-shadow:none}
+.it.open>.ih:hover{box-shadow:none}
+#rows{gap:0}
+.row{box-shadow:inset 0 -1px 0 var(--line)}
+.row:not(.head):hover,.row.fresh{box-shadow:inset 0 -1px 0 var(--line),inset 2px 0 0 var(--line2)}
+.row.open{box-shadow:inset 0 -1px 0 var(--line),inset 2px 0 0 var(--sel)}
+.sel option{background:#0a0a0a}
+.det{box-shadow:inset 0 -1px 0 var(--line)}
+.ab{box-shadow:inset 0 0 0 1px var(--line2),0 30px 80px rgba(0,0,0,.6)}
+.toast{box-shadow:inset 0 0 0 1px var(--line2),0 20px 50px rgba(0,0,0,.5)}
 </style>
 </head>
 <body>
