@@ -2,7 +2,7 @@
 <html lang="en">
 <head>
 <meta charset="utf-8">
-<meta name="build" content="b3">
+<meta name="build" content="b4">
 <script>
 // fetch a fresh copy; if it is a newer build than this one, refresh into it
 if (location.protocol.startsWith('http')) fetch(location.pathname, { cache: 'reload' }).then(r => r.text()).then(t => {
@@ -38,7 +38,7 @@ body{margin:0;color:var(--ink);font-feature-settings:'tnum' 1,'cv11' 1;font:14px
 button,input,select{font:inherit;color:inherit;border:0}
 button{cursor:pointer}
 :focus-visible{outline:2px solid var(--ember);outline-offset:2px}
-.app{display:grid;grid-template-columns:280px minmax(0,1fr);min-height:100vh}
+.app{display:grid;grid-template-columns:304px minmax(0,1fr);min-height:100vh}
 
 /* Sidebar */
 .side{position:sticky;top:0;height:100vh;overflow-y:auto;display:flex;flex-direction:column;gap:6px;padding:0 12px 12px;background:var(--l0)}
@@ -76,6 +76,16 @@ button{cursor:pointer}
 .addl .ih{height:40px;font-size:14px;color:#c9c9cf}
 .addl .none{padding:10px;color:var(--mute);font-size:13px}
 .sp{flex:1}
+.tiles{display:grid;grid-template-columns:1fr 1fr;gap:6px}
+.tile{position:relative;display:flex;flex-direction:column;border-radius:12px;background:var(--l1);text-align:left;overflow:hidden;transition:background .2s}
+.tile:hover{background:var(--l2)}
+.tile svg{display:block;width:100%;aspect-ratio:8/5}
+.tile svg *{vector-effect:non-scaling-stroke}
+.tile b{font-weight:400;font-size:11.5px;line-height:1.3;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;letter-spacing:-.005em;color:var(--mute);padding:0 10px 11px;transition:color .2s}
+.tile[aria-pressed=true] b{color:var(--ink)}
+.tile .on{position:absolute;top:9px;right:9px;width:6px;height:6px;border-radius:50%;background:var(--green);transform:scale(0);transition:transform .25s cubic-bezier(.3,1.6,.5,1)}
+.tile[aria-pressed=true] .on{transform:scale(1)}
+.sech.adj{margin-top:10px}
 .sfoot{display:flex;align-items:center;gap:10px;padding:12px;border-radius:12px;background:var(--l1);font-size:12.5px;color:var(--mute)}
 .dotl{width:8px;height:8px;border-radius:50%;background:var(--green);flex:none;animation:ping 2s infinite}
 .sfoot.off .dotl{background:var(--dim);animation:none}
@@ -251,13 +261,10 @@ button{cursor:pointer}
       Crossover
     </div>
     <div class="sec">
-      <div class="sech"><span>Active crossovers</span><span id="agree"></span></div>
+      <div class="sech"><span>Crossovers</span><span id="agree"></span></div>
+      <div class="tiles" id="tiles"></div>
+      <div class="sech adj"><span>Adjust</span></div>
       <div id="active"></div>
-      <button class="add" id="addBtn" aria-expanded="false">
-        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M12 5v14M5 12h14"/></svg>
-        Add crossover
-      </button>
-      <div class="addl" id="addList" hidden></div>
     </div>
     <div class="sp"></div>
     <div class="sec">
@@ -406,6 +413,34 @@ function supertrend(h, l, c, n, m) {
   dir.line = line;
   return dir;
 }
+function smaS(v, n) { // SMA that skips leading NaN
+  let s = 0; while (s < v.length && isNaN(v[s])) s++;
+  return [...new Array(s).fill(NaN), ...sma(v.slice(s), n)];
+}
+function stochRsi(c, n, sn, ks, ds) {
+  const r = rsi(c, n), st = r.map((x, i) => {
+    if (i < sn - 1 || isNaN(x)) return NaN; const w = r.slice(i - sn + 1, i + 1); if (w.some(isNaN)) return NaN;
+    const lo = Math.min(...w), hi = Math.max(...w); return hi === lo ? 50 : (x - lo) / (hi - lo) * 100; });
+  const k = smaS(st, ks); return { k, d: smaS(k, ds) };
+}
+function vwap(d) { // anchored to the UTC day
+  const o = []; let pv = 0, vv = 0, day = -1;
+  for (let i = 0; i < d.c.length; i++) {
+    const dd = Math.floor(d.t[i] / 864e5); if (dd !== day) { day = dd; pv = 0; vv = 0; }
+    const tp = (d.h[i] + d.l[i] + d.c[i]) / 3; pv += tp * d.v[i]; vv += d.v[i]; o.push(vv ? pv / vv : tp);
+  }
+  return o;
+}
+function cloud(d, a, b, sb, sh) { // Ichimoku cloud edges at each bar
+  const mid = (n, i) => { if (i < n - 1) return NaN; let hi = -Infinity, lo = Infinity; for (let j = i - n + 1; j <= i; j++) { hi = Math.max(hi, d.h[j]); lo = Math.min(lo, d.l[j]); } return (hi + lo) / 2; };
+  const top = [], bot = [];
+  for (let i = 0; i < d.c.length; i++) {
+    const j = i - sh, A = j < 0 ? NaN : (mid(a, j) + mid(b, j)) / 2, B = j < 0 ? NaN : mid(sb, j);
+    top.push(isNaN(A) || isNaN(B) ? NaN : Math.max(A, B)); bot.push(isNaN(A) || isNaN(B) ? NaN : Math.min(A, B));
+  }
+  return { top, bot };
+}
+const toD = k => ({ t: k.map(x => +x[0]), c: k.map(x => +x[4]), h: k.map(x => +x[2]), l: k.map(x => +x[3]), v: k.map(x => +x[5]) });
 const cmp = (a, b) => a.map((x, i) => isNaN(x) || isNaN(b[i]) ? null : x > b[i]);
 
 /* ---------- crossover catalogue ---------- */
@@ -414,7 +449,7 @@ const SIGS = {
     params: { fast: ['EMA length', 5], mid: ['Bollinger period', 20] },
     up: p => `EMA ${p.fast} above the Bollinger middle line`, dn: () => 'below it',
     calc: (d, p) => cmp(ema(d.c, p.fast), sma(d.c, p.mid)) },
-  macd0: { label: () => 'MACD × 0',
+  macd0: { label: () => 'MACD × Zero',
     params: { fast: ['Fast EMA', 12], slow: ['Slow EMA', 26] },
     up: () => 'MACD line above zero', dn: () => 'below zero',
     calc: (d, p) => { const f = ema(d.c, p.fast), s = ema(d.c, p.slow); return f.map((x, i) => isNaN(x) || isNaN(s[i]) ? null : x - s[i] > 0); } },
@@ -422,18 +457,31 @@ const SIGS = {
     params: { fast: ['Fast EMA', 12], slow: ['Slow EMA', 26], sig: ['Signal', 9] },
     up: () => 'MACD line above its signal line', dn: () => 'below it',
     calc: (d, p) => { const f = ema(d.c, p.fast), s = ema(d.c, p.slow), m = f.map((x, i) => x - s[i]); return cmp(m, ema(m, p.sig)); } },
-  emaX: { label: p => `EMA ${p.fast} × ${p.slow}`,
+  emaX: { label: () => 'EMA × EMA',
     params: { fast: ['Fast EMA', 9], slow: ['Slow EMA', 21] },
     up: p => `EMA ${p.fast} above EMA ${p.slow}`, dn: () => 'below it',
     calc: (d, p) => cmp(ema(d.c, p.fast), ema(d.c, p.slow)) },
-  rsi: { label: p => `RSI × ${p.level}`,
+  rsi: { label: () => 'RSI × Midline',
     params: { len: ['RSI length', 14], level: ['Level', 50] },
     up: p => `RSI above ${p.level}`, dn: () => 'below it',
     calc: (d, p) => rsi(d.c, p.len).map(x => isNaN(x) ? null : x > p.level) },
-  st: { label: () => 'Supertrend',
+  st: { label: () => 'Price × Supertrend',
     params: { len: ['ATR length', 10], mult: ['Multiplier', 3] },
     up: () => 'Supertrend in uptrend', dn: () => 'downtrend',
     calc: (d, p) => supertrend(d.h, d.l, d.c, p.len, p.mult).map(x => isNaN(x) ? null : x === 1) },
+  stoch: { label: () => 'Stoch RSI K × D',
+    params: { len: ['RSI length', 14], sto: ['Stoch length', 14], k: ['K smoothing', 3], d: ['D smoothing', 3] },
+    up: () => '%K above %D', dn: () => 'below it',
+    calc: (d, p) => { const s = stochRsi(d.c, p.len, p.sto, p.k, p.d); return cmp(s.k, s.d); } },
+  vwap: { label: () => 'Price × VWAP',
+    params: {},
+    up: () => 'Price above the daily VWAP', dn: () => 'below it',
+    calc: d => cmp(d.c, vwap(d)) },
+  cloud: { label: () => 'Price × Cloud',
+    params: { conv: ['Conversion', 9], base: ['Base', 26], spanB: ['Span B', 52], shift: ['Displacement', 26] },
+    up: () => 'Price broke above the Ichimoku cloud', dn: () => 'below it',
+    calc: (d, p) => { const { top, bot } = cloud(d, p.conv, p.base, p.spanB, p.shift); let st = null;
+      return d.c.map((x, i) => { if (isNaN(top[i])) return null; if (x > top[i]) st = true; else if (x < bot[i]) st = false; return st; }); } },
 };
 const macdLine = (d, p) => { const f = ema(d.c, p.fast), s = ema(d.c, p.slow); return f.map((x, i) => x - s[i]); };
 // The two lines each crossover compares, for the detail chart (solid = a, dashed = b)
@@ -444,6 +492,10 @@ const LINES = {
   emaX: (d, p) => ({ a: ema(d.c, p.fast), b: ema(d.c, p.slow), an: `EMA ${p.fast}`, bn: `EMA ${p.slow}`, px: true }),
   rsi: (d, p) => { const r = rsi(d.c, p.len); return { a: r, b: r.map(x => isNaN(x) ? NaN : p.level), an: 'RSI', bn: `Level ${p.level}`, px: false }; },
   st: (d, p) => ({ a: d.c, b: supertrend(d.h, d.l, d.c, p.len, p.mult).line, an: 'Price', bn: 'Supertrend', px: true }),
+  stoch: (d, p) => { const s = stochRsi(d.c, p.len, p.sto, p.k, p.d); return { a: s.k, b: s.d, an: '%K', bn: '%D', px: false }; },
+  vwap: d => ({ a: d.c, b: vwap(d), an: 'Price', bn: 'VWAP', px: true }),
+  cloud: (d, p) => { const { top, bot } = cloud(d, p.conv, p.base, p.spanB, p.shift);
+    return { a: d.c, b: d.c.map((x, i) => x > top[i] ? top[i] : x < bot[i] ? bot[i] : (top[i] + bot[i]) / 2), an: 'Price', bn: 'Cloud', px: true }; },
 };
 const ORDER = Object.keys(SIGS);
 const defaults = id => Object.fromEntries(Object.entries(SIGS[id].params).map(([k, v]) => [k, v[1]]));
@@ -455,6 +507,9 @@ const ICONS = {
   emaX: '<path d="M3 18 21 6"/><path d="M3 8c6 0 10 10 18 10"/>',
   rsi: '<path d="M4 18a8 8 0 1 1 16 0"/><path d="m12 18 4-6"/>',
   st: '<path d="m3 17 6-6 4 4 8-8"/><path d="M15 7h6v6"/>',
+  stoch: '<path d="M3 6h18M3 18h18" opacity=".4"/><path d="M3 16c4 0 6-8 9-8s5 4 9 4"/>',
+  vwap: '<path d="M3 15l3-2 3 2 3-4 3 1 3-4 3-1"/><path d="M3 14c6-1 12-3 18-5" opacity=".5"/>',
+  cloud: '<path d="M3 10c6-3 12-3 18 0M3 15c6 2 12 2 18-1" opacity=".5"/><path d="M4 19c6 0 8-14 16-15"/>',
 };
 const icon = id => `<svg class="ic" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">${ICONS[id]}</svg>`;
 const CHEV = '<svg class="ch" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="m6 9 6 6 6-6"/></svg>';
@@ -475,6 +530,99 @@ function save() {
   try { localStorage.setItem('crossover5', JSON.stringify({ sel, tf, params, show: $('show').value })); } catch (e) {}
 }
 
+/* ---------- crossover illustrations ---------- */
+{
+const G = { dim: '#2a2a2a', mid: '#3a3a3a', grey: '#5a5a5a', ink: '#f2f2f2', g: '#3ddc97', r: '#ff5c5c' };
+const ease = k => k < .5 ? 4 * k * k * k : 1 - Math.pow(-2 * k + 2, 3) / 2;
+const th = Math.tanh, sin = Math.sin;
+const pd = pts => pts.map((p, i) => (i ? 'L' : 'M') + p[0].toFixed(1) + ' ' + p[1].toFixed(1)).join('');
+const line = (fn, M, step = 3, a = 40, b = 280) => { const p = []; for (let x = a; x <= b; x += step) p.push([x, M(fn(x))]); return pd(p); };
+const sq = x => `<rect x="${x - 4}" y="116" width="8" height="8" fill="none" stroke="${G.grey}" stroke-width="1.25"/>`;
+const hl = (y, c = G.dim, dash = '1 5') => `<line x1="40" x2="280" y1="${y}" y2="${y}" stroke="${c}" stroke-width="1.25" stroke-dasharray="${dash}"/>`;
+
+// every crossover in bullish coordinates; the engine mirrors around y=120 for the bearish half
+const DEFS = [
+  { id: 'emaBb', name: 'EMA × BB', desc: 'EMA crosses the Bollinger middle line.',
+    stat: hl(120, G.grey, '3 4') + sq(40) + sq(280),
+    main: x => 120 - 52 * th((x - 160) / 42) },
+  { id: 'macd0', name: 'MACD × Zero', desc: 'MACD line crosses the zero line.',
+    stat: `<line x1="40" x2="280" y1="120" y2="120" stroke="${G.grey}" stroke-width="1.25"/>`,
+    dyn: (M, f) => { let s = ''; for (let x = 48; x <= 272; x += 8) { const y = 120 + (f(x) - 120) * .55; s += `<line x1="${x}" x2="${x}" y1="120" y2="${M(y).toFixed(1)}" stroke="${G.mid}" stroke-width="1.25"/>`; } return s; },
+    main: x => 120 - 50 * th((x - 160) / 50) },
+  { id: 'macdSig', name: 'MACD × Signal', desc: 'MACD line crosses its signal line.',
+    dyn: M => `<path d="${line(x => 88, M)}" stroke="${G.dim}" stroke-width="1.25" stroke-dasharray="1 5" fill="none"/>
+      <path d="${line(x => 140 - 30 * th((x - 160) / 110), M)}" stroke="${G.grey}" stroke-width="1.25" stroke-dasharray="3 4" fill="none"/>`,
+    main: x => 140 - 30 * th((x - 160) / 110) - 30 * th((x - 160) / 32) },
+  { id: 'emaX', name: 'EMA × EMA', desc: 'Fast EMA crosses the slow EMA.',
+    dyn: M => `<path d="${line(x => 120 - 34 * th((x - 160) / 100), M)}" stroke="${G.grey}" stroke-width="1.25" fill="none"/>`,
+    main: x => 120 - 34 * th((x - 160) / 100) - 28 * th((x - 160) / 30) + 4 * sin((x - 160) / 9) },
+  { id: 'rsi', name: 'RSI × Midline', desc: 'RSI crosses its middle level.',
+    stat: hl(64) + hl(176) + hl(120, G.grey, '3 4'),
+    main: x => 120 - 44 * th((x - 160) / 40) + 6 * sin((x - 160) / 14) },
+  { id: 'st', name: 'Price × Supertrend', desc: 'Price breaks through and the Supertrend flips.', step: 10,
+    dyn: M => { const L = [[40, 96], [76, 96], [76, 104], [112, 104], [112, 110], [160, 110]], R = [[160, 146], [196, 146], [196, 138], [232, 138], [232, 132], [280, 132]];
+      const p = a => a.map((q, i) => (i ? 'L' : 'M') + q[0] + ' ' + M(q[1]).toFixed(1)).join('');
+      return `<path d="${p(L)}" stroke="${G.grey}" stroke-width="1.25" stroke-dasharray="3 4" fill="none"/><path d="${p(R)}" stroke="${G.grey}" stroke-width="1.25" stroke-dasharray="3 4" fill="none"/>`; },
+    main: x => 120 - 46 * th((x - 160) / 50) + 6 * sin((x - 160) * .9) },
+  { id: 'stoch', name: 'Stoch RSI K × D', desc: '%K crosses %D, best out of the extremes.', isNew: 1,
+    stat: hl(70) + hl(170),
+    dyn: M => `<path d="${line(x => 150 - 30 * th((x - 160) / 90), M)}" stroke="${G.grey}" stroke-width="1.25" stroke-dasharray="3 4" fill="none"/>`,
+    main: x => 150 - 30 * th((x - 160) / 90) - 26 * th((x - 160) / 26) },
+  { id: 'vwap', name: 'Price × VWAP', desc: 'Price crosses the volume-weighted average.', isNew: 1, step: 10,
+    dyn: M => `<path d="${line(x => 120 - 20 * th((x - 160) / 120), M)}" stroke="${G.grey}" stroke-width="1.25" fill="none"/>`,
+    main: x => 120 - 20 * th((x - 160) / 120) - 40 * th((x - 160) / 45) + 6 * sin((x - 160) * .75) },
+  { id: 'cloud', name: 'Price × Cloud', desc: 'Price breaks out of the Ichimoku cloud.', isNew: 1,
+    top: x => 104 - 10 * sin((x - 40) / 70), bot: x => 140 - 6 * sin((x - 40) / 55 + 1),
+    dyn(M) { const T = [], B = []; for (let x = 40; x <= 280; x += 4) { T.push([x, M(this.top(x))]); B.push([x, M(this.bot(x))]); }
+      const area = pd(T) + 'L' + [...B].reverse().map(q => q[0] + ' ' + q[1].toFixed(1)).join('L') + 'Z';
+      return `<path d="${area}" fill="url(#hatch)"/><path d="${pd(T)}" stroke="${G.grey}" stroke-width="1.25" fill="none"/><path d="${pd(B)}" stroke="${G.grey}" stroke-width="1.25" fill="none"/>`; },
+    main: x => 132 - 58 * th((x - 176) / 40) },
+];
+// where the white line crosses the structure (bullish coords)
+for (const D of DEFS) {
+  if (D.id === 'cloud') { let x = 160; while (x < 276 && D.main(x) > D.top(x)) x += .5; D.node = [x, D.top(x)]; }
+  else D.node = [160, D.main(160)];
+}
+
+const SC = 1.09, CC = 6400, tf2 = (x, y) => [160 + (x - 160) * SC, 120 + (y - 120) * SC];
+const tiles = $('tiles');
+for (const D of DEFS) {
+  if (!SIGS[D.id]) continue;
+  const t = document.createElement('button');
+  t.className = 'tile'; t.dataset.tog = D.id; t.title = D.desc;
+  const [cx, cy] = tf2(...D.node);
+  const pts = []; for (let x = 44; x <= 276; x += D.step || 2) pts.push([x, D.main(x)]);
+  if (pts[pts.length - 1][0] !== 276) pts.push([276, D.main(276)]);
+  t.innerHTML = `<i class="on"></i><svg viewBox="0 25 320 200" aria-hidden="true">
+    <defs><pattern id="hatch-${D.id}" width="8" height="8" patternUnits="userSpaceOnUse" patternTransform="rotate(45)"><line x1="0" y1="0" x2="0" y2="8" stroke="#262626" stroke-width="1"/></pattern></defs>
+    <g transform="translate(160 120) scale(${SC}) translate(-160 -120)">
+      <g>${D.stat || ''}</g><g>${D.dyn ? D.dyn.call(D, y => y, D.main).replace('url(#hatch)', `url(#hatch-${D.id})`) : ''}</g>
+      <path d="${pd(pts)}" fill="none" stroke="#262626" stroke-width="1.5" stroke-linejoin="round"/>
+      <path class="lit" d="${pd(pts)}" fill="none" stroke="${G.ink}" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" pathLength="1"/>
+    </g>
+    <circle class="ring" cx="${cx}" cy="${cy.toFixed(1)}" r="9" fill="none" stroke="${G.g}" stroke-width="1.25" stroke-opacity="0"/>
+    <circle class="node" cx="${cx}" cy="${cy.toFixed(1)}" r="7" fill="#2a2a2a"/></svg><b>${esc(SIGS[D.id].label(params[D.id]))}</b>`;
+  tiles.appendChild(t);
+  D.el = { lit: t.querySelector('.lit'), ring: t.querySelector('.ring'), node: t.querySelector('.node') };
+  D.offset = Math.random() * CC; D.fired = -1;
+}
+const live = DEFS.filter(D => D.el);
+function frame(now) {
+  for (const D of live) {
+    const E = D.el, k = ((now + D.offset) % CC) / CC;
+    const a = ease(Math.min(1, k / .45)), b = ease(Math.max(0, (k - .6) / .35));
+    E.lit.setAttribute('stroke-dasharray', `${Math.max(0, a - b).toFixed(4)} 2`); E.lit.setAttribute('stroke-dashoffset', (-b).toFixed(4));
+    const nx = D.node[0], hx = 44 + a * 232, tx = 44 + b * 232;
+    if (k < .02) D.fired = -1; else if (D.fired < 0 && hx >= nx) D.fired = now;
+    const on = D.fired >= 0 && tx < nx, rk = on ? Math.min(1, (now - D.fired) / 2400) : 0;
+    E.node.setAttribute('fill', on ? G.g : '#2a2a2a');
+    E.ring.setAttribute('r', (9 + rk * 34).toFixed(1)); E.ring.setAttribute('stroke-opacity', on ? ((1 - rk) * .6).toFixed(3) : 0);
+  }
+  requestAnimationFrame(frame);
+}
+requestAnimationFrame(frame);
+}
+
 /* ---------- sidebar ---------- */
 function paintSide() {
   $('agree').textContent = sel.length > 1 ? 'all must agree' : '';
@@ -489,10 +637,7 @@ function paintSide() {
       </div>` : ''}
     </div>`;
   }).join('');
-  const rest = ORDER.filter(id => !sel.includes(id));
-  $('addList').innerHTML = rest.length
-    ? rest.map(id => `<button class="ih" data-add="${id}">${icon(id)}<span class="lb">${esc(SIGS[id].label(params[id]))}</span></button>`).join('')
-    : '<div class="none">All crossovers are active.</div>';
+  for (const t of $('tiles').children) t.setAttribute('aria-pressed', sel.includes(t.dataset.tog));
   $('title').textContent = sel.map(id => SIGS[id].label(params[id])).join('  +  ');
   const one = sel.length === 1 ? SIGS[sel[0]] : null;
   $('desc').innerHTML = one
@@ -543,7 +688,7 @@ function analyse(s, now, selX = sel, parX = params) {
   let k = s.kl;
   if (k.length && k[k.length - 1][6] > now) k = k.slice(0, -1); // closed candles only
   if (k.length < 30) return null;
-  const d = { c: k.map(x => +x[4]), h: k.map(x => +x[2]), l: k.map(x => +x[3]) };
+  const d = toD(k);
   const st = selX.map(id => SIGS[id].calc(d, parX[id]));
   const comb = d.c.map((_, i) => {
     let up = 0, dn = 0;
@@ -695,7 +840,7 @@ function paintDetail() {
   const fresh = dShown !== s.sym + tf + sel.join();
   if (fresh) { dShown = s.sym + tf + sel.join(); det.querySelectorAll('[id]').forEach(el => { el._v = undefined; }); }
   // signal = closed candles (a); chart and price = closed + the live candle (f)
-  const fk = s.kl, f = { c: fk.map(x => +x[4]), h: fk.map(x => +x[2]), l: fk.map(x => +x[3]) };
+  const fk = s.kl, f = toD(fk);
   const fl = f.c.length - 1;
   const id = sel[0], L = LINES[id](f, params[id]);
   const st = a.state, col = st === 'up' ? 'up-t' : st === 'dn' ? 'dn-t' : 'mute';
@@ -918,13 +1063,11 @@ $('active').addEventListener('change', e => {
   params[t.dataset.sig][t.dataset.p] = t.dataset.p === 'mult' ? v : Math.round(v);
   update();
 });
-$('addBtn').addEventListener('click', () => {
-  const open = $('addList').hidden; $('addList').hidden = !open; $('addBtn').setAttribute('aria-expanded', open);
-});
-$('addList').addEventListener('click', e => {
-  const b = e.target.closest('[data-add]'); if (!b) return;
-  sel = [...sel, b.dataset.add]; openId = null;
-  $('addList').hidden = true; $('addBtn').setAttribute('aria-expanded', false);
+$('tiles').addEventListener('click', e => {
+  const b = e.target.closest('[data-tog]'); if (!b) return;
+  const id = b.dataset.tog;
+  if (sel.includes(id)) { if (sel.length === 1) return; sel = sel.filter(x => x !== id); if (openId === id) openId = null; }
+  else sel = [...sel, id];
   update();
 });
 $('genBtn').addEventListener('click', () => {
