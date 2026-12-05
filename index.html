@@ -2,7 +2,7 @@
 <html lang="en">
 <head>
 <meta charset="utf-8">
-<meta name="build" content="b15">
+<meta name="build" content="b16">
 <script>
 // fetch a fresh copy; if it is a newer build than this one, refresh into it
 if (location.protocol.startsWith('http')) fetch(location.pathname, { cache: 'reload' }).then(r => r.text()).then(t => {
@@ -259,34 +259,36 @@ button{cursor:pointer}
 :root{--line:#1a1a1a}
 *{font-variant-numeric:tabular-nums}
 body{font-weight:400;letter-spacing:.01em}
-.side{box-shadow:inset -1px 0 0 var(--line);padding-right:16px}
+.side{padding-right:16px}
 .main{padding:0}
 .mc{background:none;border-radius:0;min-height:100vh;padding:0 32px 24px}
 .tb{padding:28px 0 24px}
 .tt h1{font-size:24px;font-weight:450;letter-spacing:0}
 .mtitle{font-size:14px}
 /* cards: #111 with a 1px #212121 line, 12px corners */
-.tile,.stat,.list,.pnl,.ab,.toast,.empty,.sfoot,.it.open{border-radius:0;box-shadow:inset 0 0 0 1px var(--line)}
+.tile,.stat,.list,.pnl,.ab,.toast,.empty,.sfoot,.it.open{border-radius:0;box-shadow:none}
 .tiles{gap:12px;margin-bottom:12px}.stats{gap:12px}
 .tile:hover,.stat:hover{background:var(--l3)}
-.tile[aria-pressed=true]{box-shadow:inset 0 0 0 1px #2c2c2c}
-.stat.on{background:var(--l3);box-shadow:inset 0 0 0 1px #2c2c2c}
+.tile[aria-pressed=true]{box-shadow:none}
+.stat.on{background:var(--l3);box-shadow:none}
 /* list: one card, rows split by hairlines */
 .list{overflow:hidden}
 #rows{gap:0;background:none}
-.row{background:none;box-shadow:inset 0 1px 0 var(--line)}
+.row{background:none;box-shadow:none}
+#rows{gap:2px;background:var(--l1)}
+.row{background:var(--l2)}
 .row.head{background:none;box-shadow:none}
 .row:not(.head):hover,.row.fresh,.row.open{background:var(--l3)}
 .row.fresh:hover{background:var(--l4)}
-.det{background:var(--l1);box-shadow:inset 0 1px 0 var(--line)}
+.det{background:var(--l1)}
 .pnl{background:var(--l2)}
 /* fields */
-.search,.sel{border-radius:0;box-shadow:inset 0 0 0 1px var(--line);background-color:var(--l2)}
+.search,.sel{border-radius:0;box-shadow:none;background-color:var(--l2)}
 .search{padding:0 18px}.sel{padding-left:18px}
-.ib input[type=number]{border-radius:0;box-shadow:inset 0 0 0 1px var(--line)}
+.ib input[type=number]{border-radius:0;box-shadow:none}
 /* pills */
 .btn{border-radius:0;background:#fff;color:#000;font-weight:500;font-size:14px;padding:0 20px}
-.seg{border-radius:0;background:var(--l2);box-shadow:inset 0 0 0 1px var(--line)}
+.seg{border-radius:0;background:var(--l2);box-shadow:none}
 .seg button{border-radius:0}
 .seg button.on{background:#fff;color:#000}
 .lnk,.ghost,.tfc button,.dirs button{border-radius:0}
@@ -294,7 +296,8 @@ body{font-weight:400;letter-spacing:.01em}
 .pill{border-radius:0;font-weight:400}
 .si em,.chn em,.new{border-radius:0}
 .ih{border-radius:0}
-.x{background:var(--l2);box-shadow:inset 0 0 0 1px var(--line)}
+.x{background:var(--l2);box-shadow:none}
+.tile[aria-pressed=true]{background:var(--l3)}
 </style>
 </head>
 <body>
