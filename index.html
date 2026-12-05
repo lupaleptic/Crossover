@@ -2,7 +2,7 @@
 <html lang="en">
 <head>
 <meta charset="utf-8">
-<meta name="build" content="b14">
+<meta name="build" content="b15">
 <script>
 // fetch a fresh copy; if it is a newer build than this one, refresh into it
 if (location.protocol.startsWith('http')) fetch(location.pathname, { cache: 'reload' }).then(r => r.text()).then(t => {
@@ -14,27 +14,27 @@ if (location.protocol.startsWith('http')) fetch(location.pathname, { cache: 'rel
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Crossover</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
-<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;450;500;600&family=Geist+Mono:wght@400;500&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Mozilla+Text:wght@200..700&display=swap" rel="stylesheet">
 <style>
 /* VOICE  a desktop trading app: calm, dense, precise
    IDEA   depth from black levels only (no outlines): shell < sidebar < panel < cards < controls
    PICTURE the list itself; dots and timers carry it
    COLOUR five black steps, monochrome; green/red only for signals
-   TYPE   Inter throughout, regular weight, tabular figures */
+   TYPE   Mozilla Text throughout, regular weight, tabular figures */
 :root{
   --l0:#090909;   /* shell + sidebar */
   --l1:#090909;   /* main panel */
-  --l2:#111111;   /* cards, rows */
-  --l3:#181818;   /* controls, hover */
-  --l4:#212121;   /* selected, pressed */
+  --l2:#0e0e0e;   /* cards, rows */
+  --l3:#131313;   /* controls, hover */
+  --l4:#181818;   /* selected, pressed */
   --ink:#ffffff;--mute:#858585;--dim:#565656;--ember:#f2f2f2;
   --green:#3ddc97;--red:#ff5c5c;--grey:#6b6b72;
-  --mono:Inter,system-ui,sans-serif;--disp:Inter,system-ui,sans-serif;
+  --mono:'Mozilla Text',system-ui,sans-serif;--disp:'Mozilla Text',system-ui,sans-serif;
 }
 *{box-sizing:border-box;min-width:0}
 [hidden]{display:none!important}
 html{background:var(--l0)}
-body{margin:0;color:var(--ink);font-feature-settings:'tnum' 1,'cv11' 1;font:14px/1.5 Inter,system-ui,-apple-system,Segoe UI,sans-serif;background:var(--l0);-webkit-font-smoothing:antialiased;overflow-x:clip}
+body{margin:0;color:var(--ink);font-feature-settings:'tnum' 1,'cv11' 1;font:14px/1.5 'Mozilla Text',system-ui,-apple-system,Segoe UI,sans-serif;background:var(--l0);-webkit-font-smoothing:antialiased;overflow-x:clip}
 button,input,select{font:inherit;color:inherit;border:0}
 button{cursor:pointer}
 :focus-visible{outline:2px solid var(--ember);outline-offset:2px}
@@ -144,7 +144,7 @@ button{cursor:pointer}
 .coin{font-size:15px}
 .coin a{color:var(--ink);text-decoration:none;font-weight:500}
 .coin a:hover{color:#fff;text-decoration:underline;text-underline-offset:3px}
-.new{font:600 10px Inter;letter-spacing:.06em;padding:2px 7px;border-radius:0;background:#f2f2f2;color:#000;margin-left:8px;vertical-align:2px}
+.new{font:600 10px 'Mozilla Text';letter-spacing:.06em;padding:2px 7px;border-radius:0;background:#f2f2f2;color:#000;margin-left:8px;vertical-align:2px}
 .pill{display:inline-flex;justify-content:center;min-width:92px;padding:5px 10px;border-radius:0;font:500 13px var(--mono);white-space:nowrap}
 .pill.up{color:var(--green);background:rgba(61,220,151,.08)}
 .pill.dn{color:var(--red);background:rgba(255,92,92,.08)}
@@ -256,8 +256,9 @@ button{cursor:pointer}
 /* ===== Polar design system =====
    page #090909 · cards #111111 · hover #181818 · lines #212121
    12px cards, pill buttons, white + #858585 text, mono for figures */
-:root{--line:#212121;--mono:'Geist Mono',ui-monospace,monospace}
-body{font-weight:450;letter-spacing:.015em}
+:root{--line:#1a1a1a}
+*{font-variant-numeric:tabular-nums}
+body{font-weight:400;letter-spacing:.01em}
 .side{box-shadow:inset -1px 0 0 var(--line);padding-right:16px}
 .main{padding:0}
 .mc{background:none;border-radius:0;min-height:100vh;padding:0 32px 24px}
@@ -265,11 +266,11 @@ body{font-weight:450;letter-spacing:.015em}
 .tt h1{font-size:24px;font-weight:450;letter-spacing:0}
 .mtitle{font-size:14px}
 /* cards: #111 with a 1px #212121 line, 12px corners */
-.tile,.stat,.list,.pnl,.ab,.toast,.empty,.sfoot,.it.open{border-radius:12px;box-shadow:inset 0 0 0 1px var(--line)}
+.tile,.stat,.list,.pnl,.ab,.toast,.empty,.sfoot,.it.open{border-radius:0;box-shadow:inset 0 0 0 1px var(--line)}
 .tiles{gap:12px;margin-bottom:12px}.stats{gap:12px}
 .tile:hover,.stat:hover{background:var(--l3)}
-.tile[aria-pressed=true]{box-shadow:inset 0 0 0 1px #3a3a3a}
-.stat.on{background:var(--l3);box-shadow:inset 0 0 0 1px #3a3a3a}
+.tile[aria-pressed=true]{box-shadow:inset 0 0 0 1px #2c2c2c}
+.stat.on{background:var(--l3);box-shadow:inset 0 0 0 1px #2c2c2c}
 /* list: one card, rows split by hairlines */
 .list{overflow:hidden}
 #rows{gap:0;background:none}
@@ -280,19 +281,19 @@ body{font-weight:450;letter-spacing:.015em}
 .det{background:var(--l1);box-shadow:inset 0 1px 0 var(--line)}
 .pnl{background:var(--l2)}
 /* fields */
-.search,.sel{border-radius:9999px;box-shadow:inset 0 0 0 1px var(--line);background-color:var(--l2)}
+.search,.sel{border-radius:0;box-shadow:inset 0 0 0 1px var(--line);background-color:var(--l2)}
 .search{padding:0 18px}.sel{padding-left:18px}
-.ib input[type=number]{border-radius:8px;box-shadow:inset 0 0 0 1px var(--line)}
+.ib input[type=number]{border-radius:0;box-shadow:inset 0 0 0 1px var(--line)}
 /* pills */
-.btn{border-radius:9999px;background:#fff;color:#000;font-weight:500;font-size:14px;padding:0 20px}
-.seg{border-radius:9999px;background:var(--l2);box-shadow:inset 0 0 0 1px var(--line)}
-.seg button{border-radius:9999px}
+.btn{border-radius:0;background:#fff;color:#000;font-weight:500;font-size:14px;padding:0 20px}
+.seg{border-radius:0;background:var(--l2);box-shadow:inset 0 0 0 1px var(--line)}
+.seg button{border-radius:0}
 .seg button.on{background:#fff;color:#000}
-.lnk,.ghost,.tfc button,.dirs button{border-radius:9999px}
-.chn{border-radius:10px}
-.pill{border-radius:9999px;font-weight:400}
-.si em,.chn em,.new{border-radius:9999px}
-.ih{border-radius:10px}
+.lnk,.ghost,.tfc button,.dirs button{border-radius:0}
+.chn{border-radius:0}
+.pill{border-radius:0;font-weight:400}
+.si em,.chn em,.new{border-radius:0}
+.ih{border-radius:0}
 .x{background:var(--l2);box-shadow:inset 0 0 0 1px var(--line)}
 </style>
 </head>
