@@ -2,7 +2,7 @@
 <html lang="en">
 <head>
 <meta charset="utf-8">
-<meta name="build" content="b6">
+<meta name="build" content="b7">
 <script>
 // fetch a fresh copy; if it is a newer build than this one, refresh into it
 if (location.protocol.startsWith('http')) fetch(location.pathname, { cache: 'reload' }).then(r => r.text()).then(t => {
@@ -25,7 +25,7 @@ header p{color:var(--mute);font-size:20px;letter-spacing:-.01em}
 .card{all:unset;display:flex;flex-direction:column;cursor:pointer;background:var(--l1);border-radius:14px;overflow:hidden;position:relative;transition:background .2s}
 .card:hover{background:var(--l2)}
 .card:focus-visible{outline:2px solid var(--ink);outline-offset:2px}
-.art{aspect-ratio:4/3}
+.art{aspect-ratio:8/5}
 .art svg{width:100%;height:100%;display:block}
 .txt{padding:0 28px 26px}
 h2{font-weight:400;font-size:17px;margin-bottom:4px}
@@ -107,7 +107,7 @@ const CYCLE = 4200, active = new Set(['emaBb']);
 for (const D of DEFS) {
   const card = document.createElement('button');
   card.className = 'card'; card.setAttribute('aria-pressed', active.has(D.id));
-  card.innerHTML = `<i class="on"></i>${D.isNew ? '<span class="new">New</span>' : ''}<div class="art"><svg viewBox="0 0 320 240" aria-hidden="true">
+  card.innerHTML = `<i class="on"></i>${D.isNew ? '<span class="new">New</span>' : ''}<div class="art"><svg viewBox="0 25 320 200" aria-hidden="true">
     <defs><pattern id="hatch" width="6" height="6" patternUnits="userSpaceOnUse" patternTransform="rotate(45)"><line x1="0" y1="0" x2="0" y2="6" stroke="#262626" stroke-width="1"/></pattern></defs>
     <g class="sc"><g>${D.stat || ''}</g><g class="dyn"></g>
     <path class="base" fill="none" stroke="${G.mid}" stroke-width="1.5" stroke-linejoin="round"/>
@@ -129,7 +129,7 @@ function setMode(m) { mode = m; modeEl.querySelectorAll('button').forEach(b => b
   document.getElementById('note').textContent = NOTES[m];
   for (const D of DEFS) { D.el.sc.setAttribute('transform', m === 'c' ? `translate(160 120) scale(${SC}) translate(-160 -120)` : ''); D.fired = -1; } }
 modeEl.onclick = e => { const b = e.target.closest('button'); if (b) setMode(b.dataset.m); };
-const SC = .86, CC = 6400;
+const SC = 1.09, CC = 6400;
 function frameC(now, D) {
   const E = D.el, k = ((now + D.offset) % CC) / CC, M = y => y;
   const pts = [], st = D.step || 2;
