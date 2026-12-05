@@ -2,7 +2,7 @@
 <html lang="en">
 <head>
 <meta charset="utf-8">
-<meta name="build" content="b18">
+<meta name="build" content="b19">
 <script>
 // fetch a fresh copy; if it is a newer build than this one, refresh into it
 if (location.protocol.startsWith('http')) fetch(location.pathname, { cache: 'reload' }).then(r => r.text()).then(t => {
@@ -927,21 +927,29 @@ function paintDetail() {
   // chart window: from just before the cross to now (max 80 candles, min 14)
   let from = Math.max(0, a.i - 1);
   from = Math.min(from, fl - 13); from = Math.max(from, fl - 79, 0);
-  // one solid + one dashed line per active crossover; price lines share a scale, each oscillator gets its own
+  // one solid + one dashed line, whatever is combined. Each crossover's gap (solid − dashed) is scaled to its
+  // typical size so they compare; all bullish → the weakest bullish gap, all bearish → the weakest bearish gap,
+  // disagreeing → 0 (the lines touch). Drawn on the first crossover's dashed line, so one crossover is unchanged.
   const T = fk.slice(from, fl + 1).map(x => +x[0]);
-  const S = PL.map(({ id, L }) => ({ a: L.a.slice(from, fl + 1), b: L.b.slice(from, fl + 1), scale: L.px ? 'px' : id }));
-  dData = { S, T, sym: dShown };
-  const lg = $d('dLg'), lgKey = sel.join() + '|' + sel.map(id => JSON.stringify(params[id])).join();
+  const pairs = PL.map(({ L }) => ({ a: L.a.slice(from, fl + 1), b: L.b.slice(from, fl + 1) }));
+  const scale = pairs.map(q => { const d = q.a.map((v, i) => Math.abs(v - q.b[i])).filter(v => isFinite(v));
+    const m = d.length ? d.reduce((x, y) => x + y, 0) / d.length : 0; return m || 1; });
+  const B = pairs[0].b, A = B.map((bv, i) => {
+    const g = pairs.map((q, j) => (q.a[i] - q.b[i]) / scale[j]);
+    if (g.some(v => !isFinite(v)) || !isFinite(bv)) return NaN;
+    const lo = Math.min(...g), hi = Math.max(...g);
+    return bv + (lo > 0 ? lo : hi < 0 ? hi : 0) * scale[0];
+  });
+  dData = { S: [{ a: A, b: B, scale: 'x' }], T, sym: dShown };
+  const lg = $d('dLg'), one = PL.length === 1, L0 = PL[0].L, lgKey = sel.join() + '|' + sel.map(id => JSON.stringify(params[id])).join();
   if (lg._key !== lgKey) {
     lg._key = lgKey;
-    lg.innerHTML = PL.map(({ L }, i) => { const c = LINE_C[i % LINE_C.length];
-      return `<span class="pair"><span><i style="background:${c[0]}"></i><span data-l="a${i}">–</span></span><span><i class="dash" style="--c:${c[1]}"></i><span data-l="b${i}">–</span></span></span>`; }).join('');
+    lg.innerHTML = `<span><i></i><span data-l="a">${one ? '–' : esc(PL.map(x => x.L.an).join(' + '))}</span></span><span><i class="dash"></i><span data-l="b">${one ? '–' : esc(PL.map(x => x.L.bn).join(' + '))}</span></span>`;
   }
-  PL.forEach(({ L }, i) => {
-    const A = S[i].a, B = S[i].b;
-    tween(lg.querySelector(`[data-l="a${i}"]`), A[A.length - 1], v => `${L.an} ${fmtLine(v, L.px)}`);
-    tween(lg.querySelector(`[data-l="b${i}"]`), B[B.length - 1], v => L.bFixed ? L.bn : `${L.bn} ${fmtLine(v, L.px)}`);
-  });
+  if (one) {
+    tween(lg.querySelector('[data-l="a"]'), A[A.length - 1], v => `${L0.an} ${fmtLine(v, L0.px)}`);
+    tween(lg.querySelector('[data-l="b"]'), B[B.length - 1], v => L0.bFixed ? L0.bn : `${L0.bn} ${fmtLine(v, L0.px)}`);
+  }
   paintLive();
   drawChart(fresh);
 }
