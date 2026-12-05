@@ -2,7 +2,7 @@
 <html lang="en">
 <head>
 <meta charset="utf-8">
-<meta name="build" content="b19">
+<meta name="build" content="b20">
 <script>
 // fetch a fresh copy; if it is a newer build than this one, refresh into it
 if (location.protocol.startsWith('http')) fetch(location.pathname, { cache: 'reload' }).then(r => r.text()).then(t => {
@@ -38,7 +38,8 @@ body{margin:0;color:var(--ink);font-feature-settings:'tnum' 1,'cv11' 1;font:14px
 button,input,select{font:inherit;color:inherit;border:0}
 button{cursor:pointer}
 :focus-visible{outline:2px solid var(--ember);outline-offset:2px}
-.app{display:grid;grid-template-columns:280px minmax(0,1fr);min-height:100vh}
+.app{display:grid;grid-template-columns:280px minmax(0,1fr);min-height:100vh;max-width:var(--maxw);margin:0 auto}
+:root{--maxw:max(1280px,calc(100vh * 16 / 9))}
 
 /* Sidebar */
 .side{position:sticky;top:0;height:100vh;overflow-y:auto;display:flex;flex-direction:column;gap:6px;padding:0 12px 12px;background:var(--l0)}
@@ -229,7 +230,7 @@ button{cursor:pointer}
 .ghost{height:40px;padding:0 16px;border-radius:0;background:var(--l3);color:var(--mute);font-size:13.5px;font-weight:500}
 .ghost:hover{background:var(--l4);color:var(--ink)}
 .ghost.rm:hover{color:var(--red)}
-.toasts{position:fixed;right:16px;bottom:16px;z-index:70;display:grid;gap:8px;width:min(340px,calc(100vw - 32px))}
+.toasts{position:fixed;right:max(16px,calc((100vw - var(--maxw)) / 2 + 16px));bottom:16px;z-index:70;display:grid;gap:8px;width:min(340px,calc(100vw - 32px))}
 .toast{display:flex;gap:12px;align-items:flex-start;padding:14px 16px;border-radius:0;background:var(--l3);box-shadow:0 20px 50px rgba(0,0,0,.5);animation:drop .2s ease;font-size:13.5px}
 .toast b{display:block;font-weight:500}
 .toast span{color:var(--mute);font-size:12.5px}

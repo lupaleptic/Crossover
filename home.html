@@ -2,7 +2,7 @@
 <html lang="en">
 <head>
 <meta charset="utf-8">
-<meta name="build" content="h5">
+<meta name="build" content="h6">
 <script>
 if (location.protocol.startsWith('http')) fetch(location.pathname, { cache: 'reload' }).then(r => r.text()).then(t => {
   const m = t.match(/<meta name="build" content="([^"]+)"/), cur = document.querySelector('meta[name=build]').content;
@@ -14,10 +14,10 @@ if (location.protocol.startsWith('http')) fetch(location.pathname, { cache: 'rel
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Mozilla+Text:wght@200..700&display=swap" rel="stylesheet">
 <style>
-:root{--bg:#090909;--card:#0e0e0e;--in:#131313;--ink:#fff;--mute:#858585;--dim:#4a4a4a;--line:#1a1a1a;--green:#3ddc97;--red:#ff5c5c;--w:1280px;--pad:max(40px,calc((100vw - 1280px) / 2 + 40px))}
+:root{--bg:#090909;--card:#0e0e0e;--in:#131313;--ink:#fff;--mute:#858585;--dim:#4a4a4a;--line:#1a1a1a;--green:#3ddc97;--red:#ff5c5c;--w:1280px;--maxw:max(1280px,calc(100vh * 16 / 9));--vw:min(100vw,var(--maxw));--pad:max(40px,calc((var(--vw) - 1280px) / 2 + 40px))}
 *{box-sizing:border-box;margin:0;padding:0}
 html{background:var(--bg);scroll-behavior:smooth}
-body{color:var(--ink);font:400 16px/1.5 'Mozilla Text',system-ui,sans-serif;letter-spacing:.01em;-webkit-font-smoothing:antialiased;font-variant-numeric:tabular-nums;overflow-x:hidden}
+body{color:var(--ink);font:400 16px/1.5 'Mozilla Text',system-ui,sans-serif;letter-spacing:.01em;-webkit-font-smoothing:antialiased;font-variant-numeric:tabular-nums;overflow-x:hidden;max-width:var(--maxw);margin:0 auto}
 a{color:inherit;text-decoration:none}
 .wrap{max-width:var(--w);margin:0 auto;padding:0 40px}
 .btn{display:inline-flex;align-items:center;gap:10px;height:44px;padding:0 20px;background:#fff;color:#000;font-size:14.5px;font-weight:500;white-space:nowrap;transition:background .2s}
@@ -34,7 +34,7 @@ nav .links a:hover{color:var(--ink)}
 
 /* hero: cover picture + app window */
 .hero{position:relative;padding:0 16px}
-.cover{position:absolute;left:16px;right:16px;top:0;height:min(1120px,calc(100vw * .82));overflow:hidden}
+.cover{position:absolute;left:16px;right:16px;top:0;height:min(1120px,calc(var(--vw) * .82));overflow:hidden}
 .cover canvas{position:absolute;inset:0;width:100%;height:100%;display:block}
 .fade{position:absolute;inset:0;background:linear-gradient(to bottom,rgba(9,9,9,0) 50%,rgba(9,9,9,.5) 70%,rgba(9,9,9,.92) 88%,#090909 99%)}
 .hin{position:relative;text-align:center;padding:140px 20px 72px}
