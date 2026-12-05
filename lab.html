@@ -2,7 +2,7 @@
 <html lang="en">
 <head>
 <meta charset="utf-8">
-<meta name="build" content="b5">
+<meta name="build" content="b6">
 <script>
 // fetch a fresh copy; if it is a newer build than this one, refresh into it
 if (location.protocol.startsWith('http')) fetch(location.pathname, { cache: 'reload' }).then(r => r.text()).then(t => {
@@ -129,7 +129,7 @@ function setMode(m) { mode = m; modeEl.querySelectorAll('button').forEach(b => b
   document.getElementById('note').textContent = NOTES[m];
   for (const D of DEFS) { D.el.sc.setAttribute('transform', m === 'c' ? `translate(160 120) scale(${SC}) translate(-160 -120)` : ''); D.fired = -1; } }
 modeEl.onclick = e => { const b = e.target.closest('button'); if (b) setMode(b.dataset.m); };
-const SC = .62, CC = 3600;
+const SC = .86, CC = 6400;
 function frameC(now, D) {
   const E = D.el, k = ((now + D.offset) % CC) / CC, M = y => y;
   const pts = [], st = D.step || 2;
@@ -143,7 +143,7 @@ function frameC(now, D) {
   E.lit.setAttribute('stroke-dasharray', `${Math.max(0, a - b)} 2`); E.lit.setAttribute('stroke-dashoffset', -b);
   const nx = D.node[0], hx = 44 + a * 232, tx = 44 + b * 232;
   if (k < .02) D.fired = -1; else if (D.fired < 0 && hx >= nx) D.fired = now;
-  const on = D.fired >= 0 && tx < nx, rk = on ? Math.min(1, (now - D.fired) / 1400) : 0;
+  const on = D.fired >= 0 && tx < nx, rk = on ? Math.min(1, (now - D.fired) / 2400) : 0;
   const cx = 160 + (nx - 160) * SC, cy = 120 + (D.node[1] - 120) * SC;
   E.node.setAttribute('cx', cx); E.node.setAttribute('cy', cy.toFixed(1)); E.node.setAttribute('fill', on ? G.g : '#2a2a2a');
   E.ring.setAttribute('cx', cx); E.ring.setAttribute('cy', cy.toFixed(1)); E.ring.setAttribute('stroke', G.g);
