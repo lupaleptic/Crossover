@@ -136,6 +136,47 @@ button{cursor:pointer}
 .err{padding:12px 14px;border-radius:12px;background:rgba(255,92,92,.10);color:#ffb3b3;font-size:14px;margin:0 0 10px}
 .mfoot{margin-top:auto;padding:16px 6px 0;color:var(--dim);font-size:12px;display:flex;justify-content:space-between;gap:12px}
 
+
+/* Coin detail: Polar-style card over a soft grey backdrop */
+.row:not(.head){cursor:pointer}
+.cb{background:none;padding:0;font-weight:500;font-size:15px;color:var(--ink);text-align:left}
+.cb:hover{text-decoration:underline;text-underline-offset:3px}
+.ov{position:fixed;inset:0;z-index:50;display:grid;place-items:center;padding:clamp(10px,3vw,40px);background:rgba(0,0,0,.72);backdrop-filter:blur(6px);animation:fade .18s ease}
+@keyframes fade{from{opacity:0}}
+.frame{position:relative;width:min(1180px,100%);max-height:calc(100vh - 20px);overflow:auto;border-radius:20px;padding:clamp(18px,3.4vw,52px);
+  background:radial-gradient(60% 50% at 20% 0%,rgba(190,190,190,.55),transparent 70%),radial-gradient(45% 40% at 85% 100%,rgba(200,200,200,.45),transparent 70%),
+  radial-gradient(30% 25% at 95% 10%,rgba(120,120,120,.4),transparent 70%),linear-gradient(160deg,#2b2b2b,#141414 55%,#1e1e1e);animation:rise .22s ease}
+@keyframes rise{from{transform:translateY(10px);opacity:0}}
+.frame::before{content:"";position:absolute;inset:0;border-radius:inherit;pointer-events:none;opacity:.35;
+  background:repeating-linear-gradient(115deg,transparent 0 22px,rgba(255,255,255,.05) 22px 24px);-webkit-mask:radial-gradient(70% 60% at 30% 0%,#000,transparent);mask:radial-gradient(70% 60% at 30% 0%,#000,transparent)}
+.card{position:relative;border-radius:18px;background:#0a0a0a;padding:0 6px 6px;box-shadow:0 30px 80px rgba(0,0,0,.55)}
+.chd{display:flex;align-items:center;gap:12px;height:58px;padding:0 18px 0 22px}
+.chd .brand{display:flex;align-items:center;gap:8px;font-size:16px;font-weight:500}
+.chd .brand b{font-weight:500;color:var(--mute)}
+.chd .sp{flex:1}
+.chd .ctx{color:var(--mute);font-size:13px}
+.chd a{color:var(--mute);font-size:13px;text-decoration:none}.chd a:hover{color:var(--ink)}
+.x{width:32px;height:32px;border-radius:50%;background:#1a1a1a;color:var(--mute);font-size:18px;line-height:1;display:grid;place-items:center}
+.x:hover{background:#242424;color:var(--ink)}
+.cgrid{display:grid;grid-template-columns:minmax(0,1.55fr) minmax(0,1fr);gap:6px}
+.pnl{border-radius:14px;background:#131313;padding:26px 28px}
+.pnl h3{margin:0 0 22px;font-size:17px;font-weight:500;letter-spacing:-.01em}
+.kv{display:flex;justify-content:space-between;gap:16px}
+.kv small{display:block;color:var(--mute);font-size:13px;margin-bottom:6px}
+.kv b{font-weight:400;font-size:clamp(24px,3vw,32px);letter-spacing:-.01em;line-height:1.1}
+.kv .rt{text-align:right}
+.chart{position:relative;height:300px;margin:18px 0 10px}
+.chart svg{position:absolute;inset:0;width:100%;height:100%;overflow:visible}
+.lg{display:flex;flex-wrap:wrap;gap:6px 26px;color:var(--mute);font-size:13.5px}
+.lg span{display:inline-flex;align-items:center;gap:10px;white-space:nowrap}
+.lg i{display:inline-block;width:20px;height:2px;background:#f2f2f2;border-radius:2px}
+.lg i.dash{background:repeating-linear-gradient(90deg,#8a8a8a 0 3px,transparent 3px 6px);height:1.5px}
+.dl{display:grid;gap:0}
+.dl div{display:flex;align-items:baseline;justify-content:space-between;gap:12px;padding:11px 0;font-size:15.5px}
+.dl div span em{font-style:normal;color:var(--mute);margin-left:8px}
+.dl div b{font-weight:400;white-space:nowrap}
+@media(max-width:820px){.cgrid{grid-template-columns:minmax(0,1fr)}.pnl{padding:20px}.chart{height:220px}.chd .ctx{display:none}}
+
 @media(max-width:860px){
   .app{grid-template-columns:minmax(0,1fr)}
   .side{position:static;height:auto}
@@ -227,6 +268,35 @@ button{cursor:pointer}
   </main>
 </div>
 
+<div class="ov" id="ov" hidden>
+  <div class="frame" role="dialog" aria-modal="true" aria-labelledby="dTitle">
+    <div class="card">
+      <div class="chd">
+        <div class="brand"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke-width="2" stroke-linecap="round"><path d="M2 17C7 17 9 6 14 7s5 6 8 5" stroke="#f2f2f2"/><path d="M2 9c6 0 9 4 12 5s5 1 8-1" stroke="#f2f2f2" opacity=".4"/></svg><span id="dTitle">Crossover</span></div>
+        <div class="sp"></div>
+        <span class="ctx" id="dCtx"></span>
+        <a id="dLink" href="#" target="_blank" rel="noopener">Binance ↗</a>
+        <button class="x" id="dClose" aria-label="Close">×</button>
+      </div>
+      <div class="cgrid">
+        <section class="pnl">
+          <h3 id="dH">Since the cross</h3>
+          <div class="kv">
+            <div><small>Since cross</small><b id="dSince">–</b></div>
+            <div class="rt"><small>Price</small><b id="dPrice">–</b></div>
+          </div>
+          <div class="chart" id="dChart"><svg id="dSvg" aria-hidden="true"></svg></div>
+          <div class="lg"><span><i></i><span id="dLa">–</span></span><span><i class="dash"></i><span id="dLb">–</span></span></div>
+        </section>
+        <section class="pnl">
+          <h3>Signal details</h3>
+          <div class="dl" id="dList"></div>
+        </section>
+      </div>
+    </div>
+  </div>
+</div>
+
 <script>
 {
 const API = 'https://fapi.binance.com';
@@ -264,7 +334,7 @@ function rsi(c, n) {
 }
 function supertrend(h, l, c, n, m) {
   const tr = c.map((x, i) => i === 0 ? h[i] - l[i] : Math.max(h[i] - l[i], Math.abs(h[i] - c[i - 1]), Math.abs(l[i] - c[i - 1])));
-  const atr = rma(tr, n), dir = new Array(c.length).fill(NaN);
+  const atr = rma(tr, n), dir = new Array(c.length).fill(NaN), line = new Array(c.length).fill(NaN);
   let ub = NaN, lb = NaN, d = 1;
   for (let i = 0; i < c.length; i++) {
     if (isNaN(atr[i])) continue;
@@ -272,8 +342,9 @@ function supertrend(h, l, c, n, m) {
     const nu = (isNaN(ub) || bu < ub || c[i - 1] > ub) ? bu : ub;
     const nl = (isNaN(lb) || bl > lb || c[i - 1] < lb) ? bl : lb;
     if (!isNaN(ub)) d = d === 1 ? (c[i] < nl ? -1 : 1) : (c[i] > nu ? 1 : -1);
-    ub = nu; lb = nl; dir[i] = d;
+    ub = nu; lb = nl; dir[i] = d; line[i] = d === 1 ? nl : nu;
   }
+  dir.line = line;
   return dir;
 }
 const cmp = (a, b) => a.map((x, i) => isNaN(x) || isNaN(b[i]) ? null : x > b[i]);
@@ -305,6 +376,16 @@ const SIGS = {
     up: () => 'Supertrend in uptrend', dn: () => 'downtrend',
     calc: (d, p) => supertrend(d.h, d.l, d.c, p.len, p.mult).map(x => isNaN(x) ? null : x === 1) },
 };
+const macdLine = (d, p) => { const f = ema(d.c, p.fast), s = ema(d.c, p.slow); return f.map((x, i) => x - s[i]); };
+// The two lines each crossover compares, for the detail chart (solid = a, dashed = b)
+const LINES = {
+  emaBb: (d, p) => ({ a: ema(d.c, p.fast), b: sma(d.c, p.mid), an: `EMA ${p.fast}`, bn: 'BB mid', px: true }),
+  macd0: (d, p) => { const m = macdLine(d, p); return { a: m, b: m.map(x => isNaN(x) ? NaN : 0), an: 'MACD', bn: 'Zero', px: false }; },
+  macdSig: (d, p) => { const m = macdLine(d, p); return { a: m, b: ema(m, p.sig), an: 'MACD', bn: 'Signal', px: false }; },
+  emaX: (d, p) => ({ a: ema(d.c, p.fast), b: ema(d.c, p.slow), an: `EMA ${p.fast}`, bn: `EMA ${p.slow}`, px: true }),
+  rsi: (d, p) => { const r = rsi(d.c, p.len); return { a: r, b: r.map(x => isNaN(x) ? NaN : p.level), an: 'RSI', bn: `Level ${p.level}`, px: false }; },
+  st: (d, p) => ({ a: d.c, b: supertrend(d.h, d.l, d.c, p.len, p.mult).line, an: 'Price', bn: 'Supertrend', px: true }),
+};
 const ORDER = Object.keys(SIGS);
 const defaults = id => Object.fromEntries(Object.entries(SIGS[id].params).map(([k, v]) => [k, v[1]]));
 
@@ -322,7 +403,7 @@ const CHEV = '<svg class="ch" width="14" height="14" viewBox="0 0 24 24" fill="n
 /* ---------- state ---------- */
 let sel = ['emaBb'], tf = '15m', params = {}, openId = null;
 for (const id of ORDER) params[id] = defaults(id);
-let cache = [], results = [], scanning = false, autoTimer = null, nextAt = 0, lastScan = 0;
+let detailSym = null, cache = [], results = [], scanning = false, autoTimer = null, nextAt = 0, lastScan = 0;
 
 try {
   const s = JSON.parse(localStorage.getItem('crossover5') || localStorage.getItem('crossover4') || '{}');
@@ -397,27 +478,33 @@ async function scan() {
   if (myTf !== tf) scan();
 }
 
+// Full signal state for one coin from its cached candles
+function analyse(s, now) {
+  let k = s.kl;
+  if (k.length && k[k.length - 1][6] > now) k = k.slice(0, -1); // closed candles only
+  if (k.length < 30) return null;
+  const d = { c: k.map(x => +x[4]), h: k.map(x => +x[2]), l: k.map(x => +x[3]) };
+  const st = sel.map(id => SIGS[id].calc(d, params[id]));
+  const comb = d.c.map((_, i) => {
+    let up = 0, dn = 0;
+    for (const a of st) { if (a[i] === null || a[i] === undefined) return null; a[i] ? up++ : dn++; }
+    return dn === 0 ? 'up' : up === 0 ? 'dn' : 'mx';
+  });
+  const last = d.c.length - 1, state = comb[last];
+  if (!state) return null;
+  let i = last; while (i > 0 && comb[i - 1] === state) i--;
+  return { k, d, comb, last, state, i, known: i > 0 && comb[i - 1] !== null,
+    since: Math.min(+k[i][6] + 1, now), sinceChg: (d.c[last] - d.c[i]) / d.c[i] * 100 };
+}
 // Recompute every coin's signal from cached candles (instant; no network)
 function compute() {
-  const now = Date.now(), live = false; // closed candles only
+  const now = Date.now();
   results = [];
   for (const s of cache) {
-    let k = s.kl;
-    if (!live && k.length && k[k.length - 1][6] > now) k = k.slice(0, -1);
-    if (k.length < 30) continue;
-    const d = { c: k.map(x => +x[4]), h: k.map(x => +x[2]), l: k.map(x => +x[3]) };
-    const st = sel.map(id => SIGS[id].calc(d, params[id]));
-    const comb = d.c.map((_, i) => {
-      let up = 0, dn = 0;
-      for (const a of st) { if (a[i] === null || a[i] === undefined) return null; a[i] ? up++ : dn++; }
-      return dn === 0 ? 'up' : up === 0 ? 'dn' : 'mx';
-    });
-    const last = d.c.length - 1, state = comb[last];
-    if (!state) continue;
-    let i = last; while (i > 0 && comb[i - 1] === state) i--;
-    results.push({ sym: s.sym, base: s.base, chg: s.chg, state, known: i > 0 && comb[i - 1] !== null,
-      since: Math.min(+k[i][6] + 1, now), sinceChg: (d.c[last] - d.c[i]) / d.c[i] * 100 });
+    const a = analyse(s, now); if (!a) continue;
+    results.push({ sym: s.sym, base: s.base, chg: s.chg, state: a.state, known: a.known, since: a.since, sinceChg: a.sinceChg });
   }
+  if (detailSym) paintDetail();
 }
 
 /* ---------- render ---------- */
@@ -448,9 +535,9 @@ function render() {
     if (cache.length) $('rows').innerHTML = `<div class="empty"><b>Nothing here right now</b>${show === 'fresh' ? `No pair crossed in the last ${freshMin} minutes on ${esc(tf)}. Try another timeframe, or show all pairs.` : 'No pairs match.'}</div>`;
     return;
   }
-  $('rows').innerHTML = rows.map(r => `<div class="row${r.isFresh ? ' fresh' : ''}">
+  $('rows').innerHTML = rows.map(r => `<div class="row${r.isFresh ? ' fresh' : ''}" data-sym="${esc(r.sym)}">
       <i class="d ${r.state}"></i>
-      <div class="coin"><a href="https://www.binance.com/en/futures/${esc(r.sym)}" target="_blank" rel="noopener">${esc(r.base)}</a>${r.isFresh ? '<span class="new">NEW</span>' : ''}</div>
+      <div class="coin"><button class="cb" data-sym="${esc(r.sym)}">${esc(r.base)}</button>${r.isFresh ? '<span class="new">NEW</span>' : ''}</div>
       <div class="num r ${cls(r.chg)}">${r.chg == null ? '–' : pct(r.chg)}</div>
       <div class="num r ${r.known ? cls(r.sinceChg) : 'mute'}">${r.known ? pct(r.sinceChg) : '–'}</div>
       <div class="r"><span class="pill ${r.state}" data-since="${r.since}" data-pre="${r.known ? '' : '> '}">${r.known ? '' : '&gt; '}${fmtAge(r.age)}</span></div>
@@ -459,7 +546,7 @@ function render() {
 /* ---------- timers ---------- */
 setInterval(() => {
   const now = Date.now();
-  for (const p of document.querySelectorAll('.pill[data-since]')) p.textContent = p.dataset.pre + fmtAge(now - +p.dataset.since);
+  for (const p of document.querySelectorAll('[data-since]')) p.textContent = p.dataset.pre + fmtAge(now - +p.dataset.since);
   const live = $('live');
   if (scanning) { live.classList.remove('off'); $('liveTxt').textContent = `Scanning ${tf}…`; }
   else if (nextAt) { live.classList.remove('off'); $('liveTxt').textContent = `Live · ${tf} · next scan ${Math.max(0, Math.ceil((nextAt - now) / 1000))}s`; }
@@ -473,6 +560,91 @@ function setAuto() {
 
 const update = () => { save(); paintSide(); compute(); render(); };
 
+
+/* ---------- coin detail ---------- */
+function fmtNum(v) {
+  if (v == null || isNaN(v)) return '–';
+  const a = Math.abs(v);
+  return v.toLocaleString(undefined, a >= 1000 ? { maximumFractionDigits: 2 } : { maximumSignificantDigits: a >= 1 ? 6 : 4 });
+}
+const fmtLine = (v, px) => px ? fmtNum(v) : (isNaN(v) ? '–' : Math.abs(v) >= 1 ? v.toFixed(2) : v.toPrecision(3));
+let dData = null;
+function openDetail(sym) {
+  detailSym = sym; $('ov').hidden = false; document.body.style.overflow = 'hidden';
+  paintDetail(); $('dClose').focus();
+}
+function closeDetail() { detailSym = null; dData = null; $('ov').hidden = true; document.body.style.overflow = ''; }
+function paintDetail() {
+  const s = cache.find(x => x.sym === detailSym), now = Date.now();
+  const a = s && analyse(s, now);
+  if (!a) { closeDetail(); return; }
+  const id = sel[0], L = LINES[id](a.d, params[id]);
+  const st = a.state, col = st === 'up' ? 'up-t' : st === 'dn' ? 'dn-t' : 'mute';
+  const price = a.d.c[a.last], crossPx = a.d.c[a.i];
+  // previous run: from the cross before this one, to this cross
+  let j = a.i - 1; while (j > 0 && a.comb[j - 1] === a.comb[a.i - 1]) j--;
+  const prevOk = a.known && j > 0 && a.comb[j - 1] !== null;
+  const prevState = a.comb[a.i - 1], prevChg = (a.d.c[a.i] - a.d.c[j]) / a.d.c[j] * 100;
+  // best move in the signal's direction since the cross
+  const since = a.d.c.slice(a.i, a.last + 1);
+  const best = st === 'dn' ? (Math.min(...since) - crossPx) / crossPx * 100 : (Math.max(...since) - crossPx) / crossPx * 100;
+  const word = x => x === 'up' ? 'Bullish' : x === 'dn' ? 'Bearish' : 'Mixed';
+  $('dTitle').textContent = s.base;
+  $('dCtx').textContent = `${sel.map(x => SIGS[x].label(params[x])).join(' + ')} · ${tf}`;
+  $('dLink').href = `https://www.binance.com/en/futures/${encodeURIComponent(s.sym)}`;
+  $('dH').textContent = st === 'mx' ? 'Signals disagree' : `${word(st)} since the cross`;
+  $('dSince').textContent = a.known ? pct(a.sinceChg) : '–';
+  $('dSince').className = a.known ? cls(a.sinceChg) : 'mute';
+  $('dPrice').textContent = fmtNum(price);
+  $('dPrice').className = '';
+  const rows = [
+    ['Signal', 'now', `<b class="${col}">${word(st)}</b>`],
+    ['In for', a.known ? '' : 'over the loaded candles', `<b data-since="${a.since}" data-pre="${a.known ? '' : '> '}">${a.known ? '' : '&gt; '}${fmtAge(now - a.since)}</b>`],
+    ['Crossed', a.known ? new Date(+a.k[a.i][0]).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' }) : '', `<b class="${col}">${st === 'up' ? 'Up ↑' : st === 'dn' ? 'Down ↓' : '–'}</b>`],
+    ['Price', 'now', `<b>${esc(fmtNum(price))}</b>`],
+    ['Price', 'at cross', `<b>${a.known ? esc(fmtNum(crossPx)) : '–'}</b>`],
+    ['24h change', '', `<b class="${cls(s.chg)}">${s.chg == null ? '–' : pct(s.chg)}</b>`],
+    ['Since cross', '', `<b class="${a.known ? cls(a.sinceChg) : 'mute'}">${a.known ? pct(a.sinceChg) : '–'}</b>`],
+    ['Best move', 'since cross', `<b class="${a.known ? cls(best) : 'mute'}">${a.known ? pct(best) : '–'}</b>`],
+    ['Last signal', prevOk ? word(prevState).toLowerCase() + ' run' : '', `<b class="${prevOk ? cls(prevChg) : 'mute'}">${prevOk ? pct(prevChg) : '–'}</b>`],
+  ];
+  $('dList').innerHTML = rows.map(([n, q, v]) => `<div><span>${esc(n)}${q ? `<em>${esc(q)}</em>` : ''}</span>${v}</div>`).join('');
+  // chart window: from just before the cross to now (max 80 candles, min 14)
+  let from = Math.max(0, a.i - 1);
+  from = Math.min(from, a.last - 13); from = Math.max(from, a.last - 79, 0);
+  const A = L.a.slice(from, a.last + 1), B = L.b.slice(from, a.last + 1);
+  dData = { A, B };
+  $('dLa').textContent = `${L.an} ${fmtLine(A[A.length - 1], L.px)}`;
+  $('dLb').textContent = `${L.bn} ${fmtLine(B[B.length - 1], L.px)}`;
+  drawChart();
+}
+function drawChart() {
+  const svg = $('dSvg'); if (!dData || $('ov').hidden) return;
+  const W = svg.clientWidth, H = svg.clientHeight; if (!W || !H) return;
+  const { A, B } = dData, n = A.length;
+  const vals = [...A, ...B].filter(v => !isNaN(v));
+  let lo = Math.min(...vals), hi = Math.max(...vals); const pad = (hi - lo || Math.abs(hi) || 1) * .08; lo -= pad; hi += pad;
+  const X = i => 8 + i / (n - 1) * (W - 16), Y = v => 6 + (1 - (v - lo) / (hi - lo)) * (H - 26);
+  const pts = arr => arr.map((v, i) => isNaN(v) ? null : [X(i), Y(v)]).filter(Boolean);
+  const pa = pts(A), pb = pts(B);
+  const path = p => p.map((q, i) => (i ? 'L' : 'M') + q[0].toFixed(1) + ' ' + q[1].toFixed(1)).join('');
+  const area = pa.length && pb.length ? path(pa) + 'L' + [...pb].reverse().map(q => q[0].toFixed(1) + ' ' + q[1].toFixed(1)).join('L') + 'Z' : '';
+  const base = H - 20, ea = pa[pa.length - 1], eb = pb[pb.length - 1];
+  svg.innerHTML = `<defs><pattern id="hatch" width="7" height="7" patternUnits="userSpaceOnUse" patternTransform="rotate(45)"><line x1="0" y1="0" x2="0" y2="7" stroke="#3a3a3a" stroke-width="1"/></pattern></defs>
+    <line x1="8" x2="${W - 8}" y1="${(base * .34).toFixed(1)}" y2="${(base * .34).toFixed(1)}" stroke="#262626" stroke-dasharray="1 5"/>
+    <line x1="8" x2="${W - 8}" y1="${(base * .67).toFixed(1)}" y2="${(base * .67).toFixed(1)}" stroke="#262626" stroke-dasharray="1 5"/>
+    <line x1="8" x2="${W - 8}" y1="${base}" y2="${base}" stroke="#2a2a2a"/>
+    ${area ? `<path d="${area}" fill="url(#hatch)" fill-rule="evenodd"/>` : ''}
+    <path d="${path(pb)}" fill="none" stroke="#8a8a8a" stroke-width="1.5" stroke-dasharray="3 3"/>
+    <path d="${path(pa)}" fill="none" stroke="#f2f2f2" stroke-width="2" stroke-linejoin="round"/>
+    ${eb ? `<circle cx="${eb[0]}" cy="${eb[1]}" r="3.5" fill="#8a8a8a"/>` : ''}
+    ${ea ? `<circle cx="${ea[0]}" cy="${ea[1]}" r="5" fill="#f2f2f2"/>` : ''}`;
+}
+const chartRO = new ResizeObserver(drawChart); chartRO.observe($('dChart'));
+$('rows').addEventListener('click', e => { const r = e.target.closest('[data-sym]'); if (r) openDetail(r.dataset.sym); });
+$('dClose').addEventListener('click', closeDetail);
+$('ov').addEventListener('click', e => { if (e.target === $('ov')) closeDetail(); });
+document.addEventListener('keydown', e => { if (e.key === 'Escape' && !$('ov').hidden) closeDetail(); });
 
 /* ---------- events ---------- */
 $('active').addEventListener('click', e => {
