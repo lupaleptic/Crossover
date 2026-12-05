@@ -2,7 +2,7 @@
 <html lang="en">
 <head>
 <meta charset="utf-8">
-<meta name="build" content="b3">
+<meta name="build" content="b4">
 <script>
 // fetch a fresh copy; if it is a newer build than this one, refresh into it
 if (location.protocol.startsWith('http')) fetch(location.pathname, { cache: 'reload' }).then(r => r.text()).then(t => {
@@ -10,150 +10,140 @@ if (location.protocol.startsWith('http')) fetch(location.pathname, { cache: 'rel
   if (m && m[1] !== cur && sessionStorage.getItem('reloadedTo') !== m[1]) { sessionStorage.setItem('reloadedTo', m[1]); location.reload(); }
 }).catch(() => {});
 </script>
-
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>Crossover · Illustration lab</title>
+<title>Crossover · Illustrations</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400&display=swap" rel="stylesheet">
 <style>
-:root{--l0:#070707;--l1:#0e0e0e;--ink:#f2f2f2;--mute:#8a8a8a;--dim:#565656;--green:#3ddc97;--red:#ff5c5c}
+:root{--l0:#070707;--l1:#0e0e0e;--l2:#141414;--ink:#f2f2f2;--mute:#8a8a8a;--dim:#565656;--green:#3ddc97}
 *{box-sizing:border-box;margin:0}
 body{background:var(--l0);color:var(--ink);font:400 15px/1.5 Inter,system-ui,sans-serif;-webkit-font-smoothing:antialiased;padding:64px 6vw}
 header{max-width:1120px;margin:0 auto 40px}
 h1{font-weight:400;font-size:28px;letter-spacing:-.01em}
 header p{color:var(--mute);font-size:20px;letter-spacing:-.01em}
-.grid{max-width:1120px;margin:0 auto;display:grid;grid-template-columns:repeat(auto-fit,minmax(300px,1fr));gap:16px}
-.card{background:var(--l1);border-radius:14px;overflow:hidden}
-.art{aspect-ratio:4/3;display:grid;place-items:center}
+.grid{max-width:1120px;margin:0 auto;display:grid;grid-template-columns:repeat(auto-fill,minmax(300px,1fr));gap:16px}
+.card{all:unset;display:flex;flex-direction:column;cursor:pointer;background:var(--l1);border-radius:14px;overflow:hidden;position:relative;transition:background .2s}
+.card:hover{background:var(--l2)}
+.card:focus-visible{outline:2px solid var(--ink);outline-offset:2px}
+.art{aspect-ratio:4/3}
 .art svg{width:100%;height:100%;display:block}
-.txt{padding:4px 28px 28px}
-.tag{color:var(--dim);font-size:13px;margin-bottom:10px}
-h2{font-weight:400;font-size:17px;margin-bottom:6px}
+.txt{padding:0 28px 26px}
+h2{font-weight:400;font-size:17px;margin-bottom:4px}
 .txt p{color:var(--mute);font-size:14px;line-height:1.45}
+.on{position:absolute;top:20px;right:20px;width:8px;height:8px;border-radius:50%;background:var(--green);transform:scale(0);transition:transform .25s cubic-bezier(.3,1.6,.5,1)}
+.card[aria-pressed="true"] .on{transform:scale(1)}
+.new{position:absolute;top:16px;left:20px;color:var(--dim);font-size:12px}
 .note{max-width:1120px;margin:40px auto 0;color:var(--dim);font-size:13px}
 </style>
 </head>
 <body>
 <header>
-  <h1>EMA × BB</h1>
-  <p>Three art directions, pick one and the rest follow it</p>
+  <h1>Crossovers</h1>
+  <p>Tap to activate. Combine as many as you like.</p>
 </header>
-<div class="grid">
-  <article class="card">
-    <div class="art"><svg id="flow" viewBox="0 0 320 240"></svg></div>
-    <div class="txt"><div class="tag">A · Flow</div><h2>EMA × BB</h2><p>The EMA drifts through the bands. Every time it crosses the middle line, a dot marks the moment.</p></div>
-  </article>
-  <article class="card">
-    <div class="art"><svg id="cross" viewBox="0 0 320 240"></svg></div>
-    <div class="txt"><div class="tag">B · The cross</div><h2>EMA × BB</h2><p>One crossing, told slowly. A light runs along the EMA, hits the middle line and the signal fires. Then it flips.</p></div>
-  </article>
-  <article class="card">
-    <div class="art"><svg id="mark" viewBox="0 0 320 240"></svg></div>
-    <div class="txt"><div class="tag">C · Mark</div><h2>EMA × BB</h2><p>A small glyph. The line draws itself through the middle, the cross point pulses, and it erases away.</p></div>
-  </article>
-</div>
-<p class="note">Lines only, no fills. Grey is structure, white is the indicator, green and red only at the moment of a cross.</p>
+<div class="grid" id="grid"></div>
+<p class="note">Direction B. Grey is structure, white is the line that crosses, green or red only when the cross fires. Each one plays its bullish cross, then flips to bearish.</p>
 
 <script>
-const NS = 'http://www.w3.org/2000/svg';
-const el = (p, tag, a = {}) => { const e = document.createElementNS(NS, tag); for (const k in a) e.setAttribute(k, a[k]); p.appendChild(e); return e; };
-const C = { dim: '#2e2e2e', grey: '#5a5a5a', ink: '#f2f2f2', g: '#3ddc97', r: '#ff5c5c' };
+const G = { dim: '#2a2a2a', mid: '#3a3a3a', grey: '#5a5a5a', ink: '#f2f2f2', g: '#3ddc97', r: '#ff5c5c' };
 const ease = k => k < .5 ? 4 * k * k * k : 1 - Math.pow(-2 * k + 2, 3) / 2;
-const d = pts => pts.map((p, i) => (i ? 'L' : 'M') + p[0].toFixed(1) + ' ' + p[1].toFixed(1)).join('');
+const th = Math.tanh, sin = Math.sin;
+const pd = pts => pts.map((p, i) => (i ? 'L' : 'M') + p[0].toFixed(1) + ' ' + p[1].toFixed(1)).join('');
+const line = (fn, M, step = 3, a = 40, b = 280) => { const p = []; for (let x = a; x <= b; x += step) p.push([x, M(fn(x))]); return pd(p); };
+const sq = x => `<rect x="${x - 4}" y="116" width="8" height="8" fill="none" stroke="${G.grey}" stroke-width="1.25"/>`;
+const hl = (y, c = G.dim, dash = '1 5') => `<line x1="40" x2="280" y1="${y}" y2="${y}" stroke="${c}" stroke-width="1.25" stroke-dasharray="${dash}"/>`;
 
-/* A · Flow: everything slides left, crossings are found live */
-(() => {
-  const s = document.getElementById('flow');
-  const defs = el(s, 'defs');
-  const g = el(defs, 'linearGradient', { id: 'fade', x1: 0, x2: 1 });
-  el(g, 'stop', { offset: 0, 'stop-color': '#fff', 'stop-opacity': 0 });
-  el(g, 'stop', { offset: .22, 'stop-color': '#fff', 'stop-opacity': 1 });
-  el(g, 'stop', { offset: 1, 'stop-color': '#fff', 'stop-opacity': 1 });
-  const m = el(defs, 'mask', { id: 'fm' }); el(m, 'rect', { x: 0, y: 0, width: 320, height: 240, fill: 'url(#fade)' });
-  const root = el(s, 'g', { mask: 'url(#fm)' });
-  const up = el(root, 'path', { fill: 'none', stroke: C.dim, 'stroke-width': 1.25 });
-  const lo = el(root, 'path', { fill: 'none', stroke: C.dim, 'stroke-width': 1.25 });
-  const mid = el(root, 'line', { x1: 24, x2: 296, y1: 120, y2: 120, stroke: C.grey, 'stroke-width': 1.25, 'stroke-dasharray': '3 4' });
-  const ema = el(root, 'path', { fill: 'none', stroke: C.ink, 'stroke-width': 1.5, 'stroke-linejoin': 'round' });
-  const dots = el(root, 'g');
-  const head = el(s, 'circle', { r: 4, fill: C.ink });
-  const X0 = 24, X1 = 296;
-  const f = (x, t) => 120 - 30 * Math.sin(x * .021 + t * .55) - 11 * Math.sin(x * .053 + t * 1.1 + 1);
-  const band = (x, t) => 58 + 8 * Math.sin(x * .013 + t * .35);
-  function frame(now) {
-    const t = now / 1000, P = [], U = [], L = [];
-    for (let x = X0; x <= X1; x += 3) { const b = band(x, t); P.push([x, f(x, t)]); U.push([x, 120 - b]); L.push([x, 120 + b]); }
-    ema.setAttribute('d', d(P)); up.setAttribute('d', d(U)); lo.setAttribute('d', d(L));
-    let html = '';
-    for (let i = 1; i < P.length; i++) {
-      const a = P[i - 1][1] - 120, b = P[i][1] - 120;
-      if ((a > 0) !== (b > 0)) {
-        const x = P[i - 1][0] + (P[i][0] - P[i - 1][0]) * (a / (a - b)), upx = a > 0; // y smaller = above
-        html += `<circle cx="${x.toFixed(1)}" cy="120" r="3.5" fill="${upx ? C.g : C.r}"/><circle cx="${x.toFixed(1)}" cy="120" r="8" fill="none" stroke="${upx ? C.g : C.r}" stroke-opacity=".25"/>`;
-      }
-    }
-    dots.innerHTML = html;
-    const e = P[P.length - 1]; head.setAttribute('cx', e[0]); head.setAttribute('cy', e[1]);
-    requestAnimationFrame(frame);
+// every crossover in bullish coordinates; the engine mirrors around y=120 for the bearish half
+const DEFS = [
+  { id: 'emaBb', name: 'EMA × BB', desc: 'EMA crosses the Bollinger middle line.',
+    stat: hl(120, G.grey, '3 4') + sq(40) + sq(280),
+    main: x => 120 - 52 * th((x - 160) / 42) },
+  { id: 'macd0', name: 'MACD × Zero', desc: 'MACD line crosses the zero line.',
+    stat: `<line x1="40" x2="280" y1="120" y2="120" stroke="${G.grey}" stroke-width="1.25"/>`,
+    dyn: (M, f) => { let s = ''; for (let x = 48; x <= 272; x += 8) { const y = 120 + (f(x) - 120) * .55; s += `<line x1="${x}" x2="${x}" y1="120" y2="${M(y).toFixed(1)}" stroke="${G.mid}" stroke-width="1.25"/>`; } return s; },
+    main: x => 120 - 50 * th((x - 160) / 50) },
+  { id: 'macdSig', name: 'MACD × Signal', desc: 'MACD line crosses its signal line.',
+    dyn: M => `<path d="${line(x => 88, M)}" stroke="${G.dim}" stroke-width="1.25" stroke-dasharray="1 5" fill="none"/>
+      <path d="${line(x => 140 - 30 * th((x - 160) / 110), M)}" stroke="${G.grey}" stroke-width="1.25" stroke-dasharray="3 4" fill="none"/>`,
+    main: x => 140 - 30 * th((x - 160) / 110) - 30 * th((x - 160) / 32) },
+  { id: 'emaX', name: 'EMA × EMA', desc: 'Fast EMA crosses the slow EMA.',
+    dyn: M => `<path d="${line(x => 120 - 34 * th((x - 160) / 100), M)}" stroke="${G.grey}" stroke-width="1.25" fill="none"/>`,
+    main: x => 120 - 34 * th((x - 160) / 100) - 28 * th((x - 160) / 30) + 4 * sin((x - 160) / 9) },
+  { id: 'rsi', name: 'RSI × Midline', desc: 'RSI crosses its middle level.',
+    stat: hl(64) + hl(176) + hl(120, G.grey, '3 4'),
+    main: x => 120 - 44 * th((x - 160) / 40) + 6 * sin((x - 160) / 14) },
+  { id: 'st', name: 'Price × Supertrend', desc: 'Price breaks through and the Supertrend flips.', step: 10,
+    dyn: M => { const L = [[40, 96], [76, 96], [76, 104], [112, 104], [112, 110], [160, 110]], R = [[160, 146], [196, 146], [196, 138], [232, 138], [232, 132], [280, 132]];
+      const p = a => a.map((q, i) => (i ? 'L' : 'M') + q[0] + ' ' + M(q[1]).toFixed(1)).join('');
+      return `<path d="${p(L)}" stroke="${G.grey}" stroke-width="1.25" stroke-dasharray="3 4" fill="none"/><path d="${p(R)}" stroke="${G.grey}" stroke-width="1.25" stroke-dasharray="3 4" fill="none"/>`; },
+    main: x => 120 - 46 * th((x - 160) / 50) + 6 * sin((x - 160) * .9) },
+  { id: 'stoch', name: 'Stoch RSI K × D', desc: '%K crosses %D, best out of the extremes.', isNew: 1,
+    stat: hl(70) + hl(170),
+    dyn: M => `<path d="${line(x => 150 - 30 * th((x - 160) / 90), M)}" stroke="${G.grey}" stroke-width="1.25" stroke-dasharray="3 4" fill="none"/>`,
+    main: x => 150 - 30 * th((x - 160) / 90) - 26 * th((x - 160) / 26) },
+  { id: 'vwap', name: 'Price × VWAP', desc: 'Price crosses the volume-weighted average.', isNew: 1, step: 10,
+    dyn: M => `<path d="${line(x => 120 - 20 * th((x - 160) / 120), M)}" stroke="${G.grey}" stroke-width="1.25" fill="none"/>`,
+    main: x => 120 - 20 * th((x - 160) / 120) - 40 * th((x - 160) / 45) + 6 * sin((x - 160) * .75) },
+  { id: 'cloud', name: 'Price × Cloud', desc: 'Price breaks out of the Ichimoku cloud.', isNew: 1,
+    top: x => 104 - 10 * sin((x - 40) / 70), bot: x => 140 - 6 * sin((x - 40) / 55 + 1),
+    dyn(M) { const T = [], B = []; for (let x = 40; x <= 280; x += 4) { T.push([x, M(this.top(x))]); B.push([x, M(this.bot(x))]); }
+      const area = pd(T) + 'L' + [...B].reverse().map(q => q[0] + ' ' + q[1].toFixed(1)).join('L') + 'Z';
+      return `<path d="${area}" fill="url(#hatch)"/><path d="${pd(T)}" stroke="${G.grey}" stroke-width="1.25" fill="none"/><path d="${pd(B)}" stroke="${G.grey}" stroke-width="1.25" fill="none"/>`; },
+    main: x => 132 - 58 * th((x - 176) / 40) },
+];
+// where the white line crosses the structure (bullish coords)
+for (const D of DEFS) {
+  if (D.id === 'cloud') { let x = 160; while (x < 276 && D.main(x) > D.top(x)) x += .5; D.node = [x, D.top(x)]; }
+  else D.node = [160, D.main(160)];
+}
+
+const grid = document.getElementById('grid');
+const CYCLE = 4200, active = new Set(['emaBb']);
+for (const D of DEFS) {
+  const card = document.createElement('button');
+  card.className = 'card'; card.setAttribute('aria-pressed', active.has(D.id));
+  card.innerHTML = `<i class="on"></i>${D.isNew ? '<span class="new">New</span>' : ''}<div class="art"><svg viewBox="0 0 320 240" aria-hidden="true">
+    <defs><pattern id="hatch" width="6" height="6" patternUnits="userSpaceOnUse" patternTransform="rotate(45)"><line x1="0" y1="0" x2="0" y2="6" stroke="#262626" stroke-width="1"/></pattern></defs>
+    <g>${D.stat || ''}</g><g class="dyn"></g>
+    <path class="base" fill="none" stroke="${G.mid}" stroke-width="1.5" stroke-linejoin="round"/>
+    <path class="lit" fill="none" stroke="${G.ink}" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" pathLength="1"/>
+    <circle class="ring" r="4" fill="none" stroke-width="1.25"/><circle class="node" r="3.5"/><circle class="end" r="4.5"/></svg></div>
+    <div class="txt"><h2>${D.name}</h2><p>${D.desc}</p></div>`;
+  card.onclick = () => { active.has(D.id) ? active.delete(D.id) : active.add(D.id); card.setAttribute('aria-pressed', active.has(D.id)); };
+  grid.appendChild(card);
+  const q = c => card.querySelector('.' + c);
+  D.el = { dyn: q('dyn'), base: q('base'), lit: q('lit'), ring: q('ring'), node: q('node'), end: q('end') };
+  D.offset = Math.random() * CYCLE; D.fired = -1;
+}
+
+function frame(now) {
+  for (const D of DEFS) {
+    const t = now + D.offset, n = Math.floor(t / CYCLE), k = (t % CYCLE) / CYCLE, dir = n % 2 ? -1 : 1, E = D.el;
+    const flip = k < .15 ? ease(k / .15) : 1, s = -dir + 2 * dir * flip;   // previous side → this side
+    const M = y => 120 + s * (y - 120);
+    const pts = [], st = D.step || 2;
+    for (let x = 44; x <= 276; x += st) pts.push([x, M(D.main(x))]);
+    if (pts[pts.length - 1][0] !== 276) pts.push([276, M(D.main(276))]);
+    const d = pd(pts); E.base.setAttribute('d', d); E.lit.setAttribute('d', d);
+    E.dyn.innerHTML = D.dyn ? D.dyn(M, D.main) : '';
+    // light runs along the line
+    const run = Math.min(1, Math.max(0, (k - .15) / .45)), seg = .18, head = ease(run) * (1 + seg);
+    E.lit.setAttribute('stroke-dasharray', `${seg} 2`); E.lit.setAttribute('stroke-dashoffset', (seg - head).toFixed(4));
+    E.lit.style.opacity = run > 0 && run < 1 ? 1 : 0;
+    // the cross fires when the light reaches it
+    const nx = D.node[0], ny = M(D.node[1]);
+    const hx = 44 + Math.min(1, head) * 232;
+    if (k > .97 || k < .15) D.fired = -1; else if (D.fired < 0 && run > 0 && hx >= nx) D.fired = now;
+    const on = D.fired >= 0, col = dir > 0 ? G.g : G.r, rk = on ? Math.min(1, (now - D.fired) / 1600) : 0;
+    E.node.setAttribute('cx', nx); E.node.setAttribute('cy', ny.toFixed(1)); E.node.setAttribute('fill', on ? col : G.mid);
+    E.ring.setAttribute('cx', nx); E.ring.setAttribute('cy', ny.toFixed(1)); E.ring.setAttribute('stroke', col);
+    E.ring.setAttribute('r', 4 + rk * 18); E.ring.setAttribute('stroke-opacity', on ? (1 - rk) * .6 : 0);
+    const e = pts[pts.length - 1]; E.end.setAttribute('cx', e[0]); E.end.setAttribute('cy', e[1].toFixed(1));
+    E.end.setAttribute('fill', k > .55 && k < .97 ? G.ink : G.mid);
   }
   requestAnimationFrame(frame);
-})();
-
-/* B · The cross: one crossing, light travels, signal fires, curve flips */
-(() => {
-  const s = document.getElementById('cross');
-  el(s, 'line', { x1: 40, x2: 280, y1: 120, y2: 120, stroke: C.grey, 'stroke-width': 1.25, 'stroke-dasharray': '3 4' });
-  el(s, 'rect', { x: 36, y: 116, width: 8, height: 8, fill: 'none', stroke: C.grey, 'stroke-width': 1.25 });
-  el(s, 'rect', { x: 276, y: 116, width: 8, height: 8, fill: 'none', stroke: C.grey, 'stroke-width': 1.25 });
-  const base = el(s, 'path', { fill: 'none', stroke: '#3a3a3a', 'stroke-width': 1.5 });
-  const lit = el(s, 'path', { fill: 'none', stroke: C.ink, 'stroke-width': 1.5, 'stroke-linecap': 'round', pathLength: 1 });
-  const ring = el(s, 'circle', { cx: 160, cy: 120, r: 4, fill: 'none', 'stroke-width': 1.25 });
-  const node = el(s, 'circle', { cx: 160, cy: 120, r: 3.5 });
-  const end = el(s, 'circle', { r: 4.5, fill: C.ink });
-  const CYCLE = 4200;
-  function frame(now) {
-    const n = Math.floor(now / CYCLE), k = (now % CYCLE) / CYCLE, dir = n % 2 ? -1 : 1;
-    // 0–.15 flip, .15–.6 light runs, .6–.85 signal holds, .85–1 rest
-    const flip = k < .15 ? ease(k / .15) : 1, sgn = -dir + 2 * dir * flip; // from previous dir to this dir
-    const P = [];
-    for (let x = 44; x <= 276; x += 2) P.push([x, 120 - sgn * 52 * Math.tanh((x - 160) / 42)]);
-    const pd = d(P); base.setAttribute('d', pd); lit.setAttribute('d', pd);
-    const run = Math.min(1, Math.max(0, (k - .15) / .45)), seg = .18;
-    const head = ease(run) * (1 + seg);
-    lit.setAttribute('stroke-dasharray', `${seg} 2`); lit.setAttribute('stroke-dashoffset', (seg - head).toFixed(4));
-    lit.style.opacity = run > 0 && run < 1 ? 1 : 0;
-    const fired = k > .37 && k < .97, col = dir > 0 ? C.g : C.r;
-    const rk = fired ? Math.min(1, (k - .37) / .4) : 0;
-    node.setAttribute('fill', fired ? col : '#3a3a3a');
-    ring.setAttribute('stroke', col); ring.setAttribute('r', 4 + rk * 18); ring.setAttribute('stroke-opacity', fired ? (1 - rk) * .6 : 0);
-    const e = P[P.length - 1]; end.setAttribute('cx', e[0]); end.setAttribute('cy', e[1]);
-    end.setAttribute('fill', k > .55 && k < .97 ? C.ink : '#3a3a3a');
-    requestAnimationFrame(frame);
-  }
-  requestAnimationFrame(frame);
-})();
-
-/* C · Mark: a glyph that draws on, pulses at the cross, erases */
-(() => {
-  const s = document.getElementById('mark');
-  el(s, 'line', { x1: 100, x2: 220, y1: 120, y2: 120, stroke: C.grey, 'stroke-width': 1.25, 'stroke-dasharray': '3 4' });
-  const P = []; for (let x = 104; x <= 216; x += 2) P.push([x, 120 - 34 * Math.sin((x - 160) / 112 * Math.PI)]);
-  el(s, 'path', { d: d(P), fill: 'none', stroke: '#262626', 'stroke-width': 1.5 });
-  const line = el(s, 'path', { d: d(P), fill: 'none', stroke: C.ink, 'stroke-width': 1.5, 'stroke-linecap': 'round', pathLength: 1 });
-  const ring = el(s, 'circle', { cx: 160, cy: 120, fill: 'none', stroke: C.g, 'stroke-width': 1.25 });
-  const node = el(s, 'circle', { cx: 160, cy: 120, r: 3.5, fill: '#262626' });
-  const CYCLE = 3200;
-  function frame(now) {
-    const k = (now % CYCLE) / CYCLE;
-    const a = ease(Math.min(1, k / .45)), b = ease(Math.max(0, (k - .6) / .35)); // draw on, then erase
-    line.setAttribute('stroke-dasharray', `${Math.max(0, a - b)} 2`); line.setAttribute('stroke-dashoffset', -b);
-    const on = a >= .5 && b < .5, rk = on ? Math.min(1, (k - .22) / .5) : 0;
-    node.setAttribute('fill', on ? C.g : '#262626');
-    ring.setAttribute('r', 4 + rk * 16); ring.setAttribute('stroke-opacity', on ? (1 - rk) * .6 : 0);
-    requestAnimationFrame(frame);
-  }
-  requestAnimationFrame(frame);
-})();
+}
+requestAnimationFrame(frame);
 </script>
 </body>
 </html>
