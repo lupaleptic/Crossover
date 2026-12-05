@@ -2,7 +2,7 @@
 <html lang="en">
 <head>
 <meta charset="utf-8">
-<meta name="build" content="h1">
+<meta name="build" content="h3">
 <script>
 if (location.protocol.startsWith('http')) fetch(location.pathname, { cache: 'reload' }).then(r => r.text()).then(t => {
   const m = t.match(/<meta name="build" content="([^"]+)"/), cur = document.querySelector('meta[name=build]').content;
@@ -14,7 +14,7 @@ if (location.protocol.startsWith('http')) fetch(location.pathname, { cache: 'rel
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Mozilla+Text:wght@200..700&display=swap" rel="stylesheet">
 <style>
-:root{--bg:#090909;--card:#0e0e0e;--in:#131313;--ink:#fff;--mute:#858585;--dim:#4a4a4a;--green:#3ddc97;--red:#ff5c5c;--w:1280px}
+:root{--bg:#090909;--card:#0e0e0e;--in:#131313;--ink:#fff;--mute:#858585;--dim:#4a4a4a;--line:#1a1a1a;--green:#3ddc97;--red:#ff5c5c;--w:1280px;--pad:max(40px,calc((100vw - 1280px) / 2 + 40px))}
 *{box-sizing:border-box;margin:0;padding:0}
 html{background:var(--bg);scroll-behavior:smooth}
 body{color:var(--ink);font:400 16px/1.5 'Mozilla Text',system-ui,sans-serif;letter-spacing:.01em;-webkit-font-smoothing:antialiased;font-variant-numeric:tabular-nums;overflow-x:hidden}
@@ -23,125 +23,215 @@ a{color:inherit;text-decoration:none}
 .btn{display:inline-flex;align-items:center;gap:10px;height:44px;padding:0 20px;background:#fff;color:#000;font-size:14.5px;font-weight:500;white-space:nowrap;transition:background .2s}
 .btn:hover{background:#d9d9d9}
 .btn svg{transition:transform .2s}.btn:hover svg{transform:translateX(2px)}
+.btn.ghost{background:rgba(255,255,255,.08);color:#fff;backdrop-filter:blur(10px)}.btn.ghost:hover{background:rgba(255,255,255,.14)}
 .g{color:var(--mute)}
 /* nav */
-nav{position:sticky;top:0;z-index:10;background:rgba(9,9,9,.85);backdrop-filter:blur(12px)}
+nav{position:sticky;top:0;z-index:20;background:rgba(9,9,9,.85);backdrop-filter:blur(12px)}
 nav .wrap{display:flex;align-items:center;height:72px;gap:40px}
 .logo{display:flex;align-items:center;gap:10px;font-size:19px;font-weight:500}
 nav .links{display:flex;gap:28px;margin:0 auto;font-size:15px;color:var(--mute)}
 nav .links a:hover{color:var(--ink)}
-/* hero */
-.hero{padding:72px 0 56px}
-h1{font-weight:400;font-size:clamp(34px,4.2vw,48px);line-height:1.15;letter-spacing:-.01em}
-h1 span{display:block}
-.hero .btn{margin-top:40px;height:48px}
-.vis{display:grid;grid-template-columns:1fr 1fr 360px;gap:12px;padding-bottom:96px}
-.panel{background:var(--card);aspect-ratio:4/5;position:relative;overflow:hidden}
-.side{padding:0 0 0 28px;display:flex;flex-direction:column;justify-content:center;gap:40px}
-.side h3{font-weight:400;font-size:26px;line-height:1.3}
-.side small{display:block;color:var(--mute);font-size:15px;margin-bottom:10px}
-.side ul{list-style:none;display:grid;gap:6px;font-size:15.5px}
-.side li a:hover{color:var(--mute)}
-/* stats */
-.stats{display:grid;grid-template-columns:repeat(3,1fr);gap:12px;padding-bottom:120px}
-.stat{background:var(--card);padding:28px 30px}
-.stat b{display:block;font-weight:400;font-size:44px;line-height:1.1}
-.stat span{color:var(--mute);font-size:15px}
-/* sections */
-section{padding:0 0 128px}
-.sh{display:grid;grid-template-columns:1fr 1fr;gap:40px;align-items:start;margin-bottom:48px}
-.sh h2{font-weight:400;font-size:clamp(26px,2.6vw,34px);line-height:1.25;letter-spacing:-.005em}
-.sh .num{font-weight:400;font-size:clamp(26px,2.6vw,34px);line-height:1.25}
+
+/* hero: cover picture + app window */
+.hero{position:relative;padding:0 16px}
+.cover{position:absolute;left:16px;right:16px;top:0;height:min(1120px,calc(100vw * .82));overflow:hidden}
+.cover canvas{position:absolute;inset:0;width:100%;height:100%;display:block}
+.fade{position:absolute;inset:0;background:linear-gradient(to bottom,rgba(9,9,9,0) 50%,rgba(9,9,9,.5) 70%,rgba(9,9,9,.92) 88%,#090909 99%)}
+.hin{position:relative;text-align:center;padding:140px 20px 72px}
+h1{font-weight:400;font-size:clamp(40px,5.4vw,72px);line-height:1.06;letter-spacing:-.02em}
+.hin p{color:#b5b5b5;font-size:clamp(16px,1.4vw,19px);max-width:46ch;margin:26px auto 0;line-height:1.5}
+.hin .row{display:flex;gap:10px;justify-content:center;margin-top:36px}
+.hin .btn{height:48px}
+.winwrap{position:relative;max-width:1220px;margin:0 auto;padding:0 20px}
+.win{background:#090909;box-shadow:0 50px 140px rgba(0,0,0,.7),0 0 0 1px rgba(255,255,255,.07)}
+.bar{height:34px;display:flex;align-items:center;gap:7px;padding:0 14px;background:#0c0c0c;position:relative}
+.bar i{width:9px;height:9px;border-radius:50%;background:#262626}
+.bar span{position:absolute;left:50%;transform:translateX(-50%);font-size:12px;color:#5a5a5a}
+.scr{position:relative;aspect-ratio:1280/800;overflow:hidden}
+
+/* the in-app mock, drawn at 1280x800 and scaled */
+.ap{position:absolute;left:0;top:0;width:1280px;height:800px;transform-origin:0 0;display:grid;grid-template-columns:214px 1fr;background:#090909;font-size:13px}
+.ap aside{padding:24px 18px 18px;display:flex;flex-direction:column}
+.mlogo{display:flex;gap:9px;font-size:15px;align-items:center}
+.msmall{color:var(--mute);font-size:11.5px;margin:34px 0 8px}
+.mact div{display:flex;align-items:center;gap:9px;height:34px;font-size:13px;animation:inl .5s cubic-bezier(.2,.8,.2,1)}
+.mact div b{margin-left:auto;color:#5a5a5a;font-weight:400;font-size:10px}
+@keyframes inl{from{opacity:0;transform:translateX(-8px)}}
+.mfoot{margin-top:auto;display:grid;gap:16px;font-size:12px}
+.mfoot .lv{display:flex;align-items:center;gap:8px;color:var(--mute)}
+.mm{padding:24px 24px 0 6px;display:flex;flex-direction:column;gap:9px;min-width:0;overflow:hidden}
+.tb{display:flex;align-items:flex-start;gap:12px;margin-bottom:4px}
+.tt{font-size:22px;line-height:1.2;transition:opacity .3s}
+.lgd{color:var(--mute);font-size:12px;display:flex;gap:7px;align-items:center;margin-top:5px}
+.lgd .d{margin-left:4px}
+.seg2{margin-left:auto;display:flex;background:#0e0e0e;padding:3px}
+.seg2 span{padding:7px 9px;font-size:11.5px;color:var(--mute)}.seg2 span.on{background:#fff;color:#000}
+.scan{background:#fff;color:#000;padding:0 16px;height:36px;display:flex;align-items:center;gap:7px;font-size:13px}
+.mtiles{display:grid;grid-template-columns:repeat(9,1fr);gap:6px}
+.mtl{background:#0e0e0e;position:relative;height:116px;transition:background .3s}
+.mtl.on{background:#141414}
+.mtl svg{width:100%;height:70px;display:block;margin-top:10px}
+.mtl em{position:absolute;left:10px;right:8px;bottom:10px;font-style:normal;font-size:10.5px;color:var(--mute);line-height:1.3;transition:color .3s}
+.mtl.on em{color:#fff}
+.mtl i{position:absolute;top:9px;right:9px;width:5px;height:5px;border-radius:50%;background:var(--green);box-shadow:0 0 4px rgba(61,220,151,.6);transform:scale(0);transition:transform .35s cubic-bezier(.3,1.6,.5,1)}
+.mtl.on i{transform:scale(1)}
+.mtl.press{background:#1b1b1b}
+.mstats{display:grid;grid-template-columns:repeat(3,1fr);gap:6px}
+.mstats div{background:#0e0e0e;padding:12px 16px}
+.mstats small{display:flex;gap:7px;align-items:center;font-size:11.5px;color:#cfcfcf}
+.mstats b{font-weight:400;font-size:28px;display:block;margin-top:2px;line-height:1.2}
+.msearch{display:flex;gap:6px}
+.msearch div{background:#0e0e0e;height:36px;display:flex;align-items:center;gap:9px;padding:0 14px;color:#4f4f4f;font-size:12.5px;flex:1}
+.msearch div+div{flex:0 0 130px;color:#cfcfcf}
+.mlist{position:relative;flex:1;min-height:0}
+.mh,.mr{display:grid;grid-template-columns:14px 1fr 86px 96px 96px;gap:12px;padding:0 16px;align-items:center}
+.mh{height:34px;background:#0e0e0e;color:var(--mute);font-size:11px}
+.mh span:nth-child(n+3),.mr .r{text-align:right}
+.mrows{position:absolute;left:0;right:0;top:36px;bottom:0;overflow:hidden}
+.mr{position:absolute;left:0;right:0;top:0;height:42px;background:#0e0e0e;transition:transform .8s cubic-bezier(.2,.8,.2,1),background .5s}
+.mr.flash{background:#1b1b1b;z-index:2}.mr.sel{background:#151515}
+.mr .pill{justify-self:end}
+.mdet{position:absolute;left:0;right:0;top:0;height:0;overflow:hidden;transition:height .7s cubic-bezier(.2,.8,.2,1),transform .8s cubic-bezier(.2,.8,.2,1)}
+.mdet.open{height:300px}
+.mdet .in{height:300px;padding:8px 4px 10px;display:grid;grid-template-columns:1.55fr 1fr;grid-template-rows:auto 1fr;gap:6px}
+.mdet .top{grid-column:1/-1;display:flex;justify-content:space-between;align-items:center;color:var(--mute);font-size:11.5px;padding:2px 12px}
+.mdet .x{width:22px;height:22px;display:grid;place-items:center;color:#cfcfcf}
+.mdet .chb{background:#0e0e0e;position:relative}
+.mdet .cx{padding:16px 18px}
+.mdet .cx b{font-size:24px}.mdet .cx .h{font-size:13px;margin-bottom:10px}.mdet .cx small{font-size:11px}.mdet .cx .lg{display:none}
+.mdet .cx svg{margin-top:8px}
+.mdet .sd{background:#0e0e0e;padding:16px 20px;display:flex;flex-direction:column;gap:13px;font-size:12.5px}
+.mdet .sd h5{font-weight:400;font-size:13px;margin-bottom:4px}
+.mdet .sd div{display:flex;justify-content:space-between}.mdet .sd em{font-style:normal;color:var(--mute);margin-left:6px}
+.mcur{position:absolute;left:1180px;top:760px;width:20px;height:20px;z-index:9;pointer-events:none;transition:left 1s cubic-bezier(.45,0,.2,1),top 1s cubic-bezier(.45,0,.2,1),transform .15s}
+.mcur.down{transform:scale(.82)}
+
+/* intro statement */
+.wrap.intro{padding-top:150px;padding-bottom:150px}
+.stmt{font-size:clamp(26px,3.1vw,42px);line-height:1.22;letter-spacing:-.01em;max-width:24em}
+.nums{display:grid;grid-template-columns:repeat(3,1fr);margin-top:88px}
+.nums div{border-left:1px solid var(--line);padding:4px 0 4px 28px}
+.nums b{display:block;font-weight:400;font-size:clamp(44px,5vw,68px);line-height:1}
+.nums span{color:var(--mute);font-size:15px;display:block;margin-top:12px}
+
+/* section heads */
+section{padding:0 0 150px}
+.sh{display:grid;grid-template-columns:1fr 1fr;gap:40px;align-items:start;margin-bottom:56px}
+.sh h2{font-weight:400;font-size:clamp(26px,2.7vw,36px);line-height:1.22;letter-spacing:-.005em}
+.sh .num{font-weight:400;font-size:clamp(26px,2.7vw,36px);line-height:1.22}
 .sh .num i{font-style:normal;color:var(--dim);margin-right:14px}
-.sh.one{grid-template-columns:1fr}
-.cards{display:grid;grid-template-columns:repeat(3,1fr);gap:12px}
-.card .art{background:var(--card);aspect-ratio:4/3;position:relative;overflow:hidden}
-.card .art svg{display:block;width:100%;height:100%}
-.card h4{font-weight:400;font-size:18px;margin:18px 0 4px}
-.card p{color:var(--mute);font-size:15px;line-height:1.5;max-width:36ch}
-.xgrid{display:grid;grid-template-columns:repeat(3,1fr);gap:12px}
-.xc{background:var(--card)}
-.xc .art{aspect-ratio:8/5}
-.xc .art svg{display:block;width:100%;height:100%}
-.xc .art svg .sc *{vector-effect:non-scaling-stroke}
-.xc .t{padding:0 28px 26px}
-.xc h4{font-weight:400;font-size:17px;margin-bottom:2px}
-.xc p{color:var(--mute);font-size:14.5px}
-hr{border:0;height:1px;background:#161616;margin:0 0 72px}
+
+/* crossovers carousel (Polar-style) */
+.xhead{display:flex;align-items:flex-end;justify-content:space-between;gap:40px;margin-bottom:56px}
+.xhead h2{font-weight:400;font-size:clamp(26px,2.7vw,36px);line-height:1.22}
+.arrows{display:flex;gap:6px}
+.arrows button{width:40px;height:40px;background:none;border:0;color:#fff;cursor:pointer;display:grid;place-items:center;transition:opacity .2s,background .2s}
+.arrows button:hover{background:#141414}.arrows button:disabled{opacity:.25;cursor:default;background:none}
+.track{display:flex;overflow-x:auto;scroll-snap-type:x mandatory;scrollbar-width:none;border-top:1px solid var(--line);border-bottom:1px solid var(--line);padding-left:var(--pad);scroll-padding-left:var(--pad);cursor:grab}
+.track::-webkit-scrollbar{display:none}
+.track.drag{cursor:grabbing;scroll-snap-type:none}
+.xcell{flex:0 0 clamp(300px,27vw,390px);height:500px;border-right:1px solid var(--line);padding:32px 30px;scroll-snap-align:start;display:flex;flex-direction:column;user-select:none}
+.xcell:first-child{border-left:1px solid var(--line)}
+.xcell h4{font-weight:400;font-size:21px;margin-bottom:10px}
+.xcell p{color:var(--mute);font-size:15.5px;line-height:1.55;max-width:31ch}
+.xcell .art{flex:1;display:grid;place-items:center;padding-top:10px}
+.xcell svg{width:86%;max-width:290px;overflow:visible}
+.xcell svg .sc *{vector-effect:non-scaling-stroke}
+.tail{flex:0 0 var(--pad)}
+
+/* bento */
+.bento{display:grid;grid-template-columns:repeat(12,1fr);gap:12px}
+.b{background:var(--card);position:relative;overflow:hidden;height:580px}
+.b.s4{grid-column:span 4}.b.s5{grid-column:span 5}.b.s6{grid-column:span 6}.b.s7{grid-column:span 7}.b.s8{grid-column:span 8}.b.s12{grid-column:span 12}
+.b.short{height:440px}
+.b .lbl{position:absolute;left:34px;top:32px;right:34px;z-index:3;pointer-events:none}
+.b h4{font-weight:400;font-size:21px}
+.b p{color:var(--mute);font-size:15.5px;max-width:38ch;margin-top:6px;line-height:1.5}
+.b .art{position:absolute;inset:0}
+.b .art>svg:not(.bell){position:absolute;inset:0;width:100%;height:100%}
+.step{position:absolute;right:34px;top:30px;font-size:21px;color:var(--dim);z-index:3}
+
 /* pricing */
 .tiers{display:grid;grid-template-columns:repeat(3,1fr);gap:12px}
-.tier{background:var(--card);padding:30px;display:flex;flex-direction:column;gap:22px}
-.tier h4{font-weight:400;font-size:18px}
-.tier .p{font-size:44px;line-height:1}.tier .p span{font-size:15px;color:var(--mute);margin-left:6px}
-.tier ul{list-style:none;display:grid;gap:10px;color:var(--mute);font-size:15px;flex:1}
+.tier{background:var(--card);padding:34px;display:flex;flex-direction:column;gap:24px}
+.tier h4{font-weight:400;font-size:19px}
+.tier .p{font-size:50px;line-height:1}.tier .p span{font-size:15px;color:var(--mute);margin-left:6px}
+.tier ul{list-style:none;display:grid;gap:11px;color:var(--mute);font-size:15px;flex:1}
 .tier li::before{content:'';display:inline-block;width:5px;height:5px;border-radius:50%;background:var(--ink);margin:0 12px 2px 0}
 .tier .btn{justify-content:center}
 .tier.alt .btn{background:var(--in);color:var(--ink)}.tier.alt .btn:hover{background:#1a1a1a}
 .tag{font-size:13px;color:var(--mute)}
-.close{padding:40px 0 140px}
-.close h2{font-weight:400;font-size:clamp(34px,4vw,48px);line-height:1.15}
-.close .btn{margin-top:36px;height:48px}
-footer{padding:36px 0 48px;color:var(--mute);font-size:14px}
+
+/* closing */
+.closing{position:relative;margin:0 16px;height:640px;overflow:hidden;display:grid;place-items:center;text-align:center}
+.closing canvas{position:absolute;inset:0;width:100%;height:100%}
+.closing .fade{background:linear-gradient(to bottom,#090909 0%,rgba(9,9,9,.35) 35%,rgba(9,9,9,.35) 70%,#090909 100%)}
+.closing .c{position:relative}
+.closing h2{font-weight:400;font-size:clamp(36px,4.6vw,60px);line-height:1.08;letter-spacing:-.015em}
+.closing .btn{margin-top:38px;height:48px}
+footer{padding:40px 0 52px;color:var(--mute);font-size:14px}
 footer .wrap{display:flex;justify-content:space-between;gap:20px}
 
-/* ---------- animated mock pieces ---------- */
-.mock{position:absolute;inset:0;padding:26px}
-.mrow{position:absolute;left:26px;right:26px;height:52px;display:grid;grid-template-columns:10px 1fr 64px 70px 84px;gap:12px;align-items:center;font-size:14px;top:0;background:var(--in);transition:transform .8s cubic-bezier(.2,.8,.2,1),background .6s}
-.mrow.flash{background:#1b1b1b;z-index:2}
-.d{width:6px;height:6px;border-radius:50%}
-.d.up{background:var(--green);box-shadow:0 0 4px rgba(61,220,151,.55)}.d.dn{background:var(--red);box-shadow:0 0 4px rgba(255,92,92,.55)}
+/* shared mock pieces */
+.d{display:inline-block;width:6px;height:6px;border-radius:50%;flex:none}
+.d.up{background:var(--green);box-shadow:0 0 4px rgba(61,220,151,.55)}.d.dn{background:var(--red);box-shadow:0 0 4px rgba(255,92,92,.55)}.d.w{background:#fff}
 .up-t{color:var(--green)}.dn-t{color:var(--red)}
-.mrow .r{text-align:right;font-size:13px}
 .pill{justify-self:end;padding:4px 8px;font-size:12px;white-space:nowrap}
 .pill.up{color:var(--green);background:rgba(61,220,151,.08)}.pill.dn{color:var(--red);background:rgba(255,92,92,.08)}
 .nb{font-size:9.5px;font-weight:600;letter-spacing:.06em;background:#fff;color:#000;padding:1px 5px;margin-left:8px;vertical-align:2px;transition:opacity .4s}
-.mhead{display:flex;justify-content:space-between;color:var(--mute);font-size:12.5px;margin-bottom:14px}
 .cx{position:absolute;inset:0;padding:26px;display:flex;flex-direction:column}
 .cx .kv{display:flex;justify-content:space-between}
 .cx small{display:block;color:var(--mute);font-size:12.5px;margin-bottom:4px}
 .cx b{font-weight:400;font-size:30px;line-height:1.1}
 .cx .h{font-size:14px;margin-bottom:18px}
-.cx svg{flex:1;width:100%;margin-top:14px}
-.cx .lg{display:flex;gap:18px;font-size:12px;color:var(--mute)}
-.cx .lg i{display:inline-block;width:16px;height:2px;background:#fff;vertical-align:3px;margin-right:8px}
-.cx .lg i.ds{background:repeating-linear-gradient(90deg,#8a8a8a 0 3px,transparent 3px 6px);height:1.5px}
-.big{position:absolute;inset:0;display:grid;place-items:center;text-align:center}
-.big b{font-weight:400;font-size:46px;letter-spacing:.01em;display:inline-flex}
-.big small{display:block;color:var(--mute);font-size:13px;margin-bottom:10px}
+.cx svg{flex:1;width:100%;min-height:0}
+.bignum{position:absolute;left:34px;bottom:34px;z-index:2}
+.bignum.r{left:auto;right:34px;text-align:right}
+.bignum.t{bottom:auto;top:132px}
+.bignum small{display:block;color:var(--mute);font-size:13px;margin-bottom:6px}
+.bignum b{font-weight:400;font-size:clamp(40px,4.4vw,60px);line-height:1}
+.huge{position:absolute;inset:0;display:grid;place-items:center;padding-top:40px}
+.huge b{font-weight:300;font-size:clamp(64px,11.5vw,168px);letter-spacing:-.02em;display:inline-flex;line-height:1}
 .ch{display:inline-block;transition:transform .35s cubic-bezier(.2,.8,.2,1),opacity .35s}
 .ch.in{transform:translateY(-40%);opacity:0}
-.toast{position:absolute;left:50%;top:58%;width:76%;transform:translate(-50%,30px);opacity:0;background:var(--in);padding:14px 16px;display:flex;gap:12px;font-size:14px;transition:transform .6s cubic-bezier(.2,.8,.2,1),opacity .5s}
-.toast.on{transform:translate(-50%,0);opacity:1}
+.tstack{position:absolute;left:50%;top:46%;width:min(460px,82%);transform:translateX(-50%)}
+.toast{position:absolute;left:0;right:0;top:0;background:var(--in);padding:14px 16px;display:flex;gap:12px;font-size:14px;transition:transform .7s cubic-bezier(.2,.8,.2,1),opacity .6s}
 .toast small{display:block;color:var(--mute);font-size:12.5px}
-.toast .d{margin-top:7px;flex:none}
-.card .art svg.bell{width:34px;height:34px}
-.bell{position:absolute;left:50%;top:30%;transform:translateX(-50%);transform-origin:50% 10%}
+.toast .d{margin-top:7px}
+.toast time{margin-left:auto;color:var(--dim);font-size:12px}
+.bell{position:absolute;left:50%;top:26%;width:40px;height:40px;transform:translateX(-50%);transform-origin:50% 10%}
 .bell.ring{animation:ring 1s ease}
 @keyframes ring{0%,100%{transform:translateX(-50%) rotate(0)}15%{transform:translateX(-50%) rotate(14deg)}30%{transform:translateX(-50%) rotate(-12deg)}45%{transform:translateX(-50%) rotate(8deg)}60%{transform:translateX(-50%) rotate(-5deg)}75%{transform:translateX(-50%) rotate(2deg)}}
-.seg{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);display:flex;background:var(--in);padding:4px}
-.seg span{position:relative;z-index:1;width:44px;height:32px;display:grid;place-items:center;font-size:13px;color:var(--mute);transition:color .3s}
+.seg{position:absolute;left:50%;top:54%;transform:translate(-50%,-50%);display:flex;background:var(--in);padding:4px}
+.seg span{position:relative;z-index:1;width:48px;height:36px;display:grid;place-items:center;font-size:13.5px;color:var(--mute);transition:color .3s}
 .seg span.on{color:#000}
-.seg .sl{position:absolute;top:4px;left:4px;width:44px;height:32px;background:#fff;transition:transform .5s cubic-bezier(.2,.8,.2,1)}
-.mt{position:absolute;width:24%;aspect-ratio:3/4;background:var(--in);top:50%;transform:translateY(-50%);transition:background .3s}
+.seg .sl{position:absolute;top:4px;left:4px;width:48px;height:36px;background:#fff;transition:transform .5s cubic-bezier(.2,.8,.2,1)}
+.mt{position:absolute;width:24%;aspect-ratio:3/4;background:var(--in);top:56%;transform:translateY(-50%);transition:background .3s}
 .mt .on{position:absolute;top:8px;right:8px;width:6px;height:6px;border-radius:50%;background:var(--green);transform:scale(0);transition:transform .3s cubic-bezier(.3,1.6,.5,1)}
 .mt.act .on{transform:scale(1)}
-.mt.act{background:#181818}
+.mt.act{background:#1a1a1a}
 .mt svg{width:100%;display:block}
 .mt em{position:absolute;left:10px;bottom:10px;font-style:normal;font-size:11px;color:var(--mute);transition:color .3s}
 .mt.act em{color:#fff}
 .cur{position:absolute;width:18px;height:18px;transition:left .9s cubic-bezier(.4,0,.2,1),top .9s cubic-bezier(.4,0,.2,1),transform .15s;pointer-events:none;z-index:3}
 .cur.down{transform:scale(.85)}
-.crow{position:absolute;left:12%;right:12%;height:40px;display:grid;grid-template-columns:8px 1fr auto;gap:12px;align-items:center;background:var(--in);padding:0 14px;font-size:13.5px;opacity:0;transform:translateY(10px);transition:opacity .5s,transform .5s cubic-bezier(.2,.8,.2,1)}
+.crow{position:absolute;left:10%;right:10%;height:42px;display:grid;grid-template-columns:8px 1fr auto;gap:12px;align-items:center;background:var(--in);padding:0 14px;font-size:14px;opacity:0;transform:translateY(10px);transition:opacity .5s,transform .5s cubic-bezier(.2,.8,.2,1),top .7s cubic-bezier(.2,.8,.2,1)}
 .crow.on{opacity:1;transform:none}
-.agree{position:absolute;left:14%;right:14%;display:grid;gap:8px;top:50%;transform:translateY(-50%)}
-.agree div{display:flex;align-items:center;gap:12px;height:40px;padding:0 14px;background:var(--in);font-size:13.5px;color:var(--mute);transition:color .3s}
+.agree{position:absolute;left:12%;right:12%;display:grid;gap:8px;top:58%;transform:translateY(-50%)}
+.agree div{display:flex;align-items:center;gap:12px;height:44px;padding:0 16px;background:var(--in);font-size:14px;color:var(--mute);transition:color .3s}
 .agree div.ok{color:#fff}
 .agree .d{background:#2a2a2a;box-shadow:none;transition:background .3s,box-shadow .3s}
 .agree div.ok .d{background:var(--green);box-shadow:0 0 4px rgba(61,220,151,.55)}
 .agree .all{background:none;justify-content:center;color:var(--dim)}
 .agree .all.ok{color:var(--green)}
-@media (max-width:980px){.vis{grid-template-columns:1fr 1fr}.side{grid-column:1/-1;padding:24px 0 0}.cards,.xgrid,.tiers,.stats{grid-template-columns:1fr}.sh{grid-template-columns:1fr}nav .links{display:none}nav .wrap{justify-content:space-between}}
-@media (max-width:600px){.wrap{padding:0 20px}.vis{grid-template-columns:1fr}}
+
+@media (max-width:980px){
+  .b.s4,.b.s5,.b.s6,.b.s7,.b.s8{grid-column:span 12}.b{height:480px}
+  .tiers,.nums{grid-template-columns:1fr}.nums div{border-left:0;border-top:1px solid var(--line);padding:24px 0}
+  .sh{grid-template-columns:1fr}nav .links{display:none}nav .wrap{justify-content:space-between}
+  .hin{padding-top:90px}.cover{height:760px}.wrap.intro{padding-top:110px;padding-bottom:110px}
+}
+@media (max-width:600px){.wrap{padding:0 20px}.hin .row{flex-direction:column;align-items:center}}
 </style>
 </head>
 <body>
@@ -151,73 +241,75 @@ footer .wrap{display:flex;justify-content:space-between;gap:20px}
   <a class="btn" href="./">Launch Crossover <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round"><path d="m9 6 6 6-6 6"/></svg></a>
 </div></nav>
 
-<div class="wrap">
-  <header class="hero">
-    <h1><span>Crossover</span><span class="g">Every crossover, the moment it happens.</span></h1>
-    <a class="btn" href="./">Launch Crossover <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round"><path d="m9 6 6 6-6 6"/></svg></a>
-  </header>
-
-  <div class="vis">
-    <div class="panel" data-anim="list"></div>
-    <div class="panel" data-anim="chart"></div>
-    <div class="side">
-      <h3>Timing is everything.<br><span class="g">Crossover watches every Binance futures pair for you, and shows you the second a signal fires.</span></h3>
-      <div><small>Features</small><ul><li><a href="#d2">Live signals</a></li><li><a href="#d3">Combine crossovers</a></li><li><a href="#d3">Alerts</a></li><li><a href="#how">Every timeframe</a></li></ul></div>
+<header class="hero">
+  <div class="cover"><canvas id="cover"></canvas><div class="fade"></div></div>
+  <div class="hin">
+    <h1>Every crossover,<br>the moment it happens.</h1>
+    <p>Crossover watches every Binance futures pair for you, and shows you the second a signal fires.</p>
+    <div class="row">
+      <a class="btn" href="./">Launch Crossover <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round"><path d="m9 6 6 6-6 6"/></svg></a>
+      <a class="btn ghost" href="#crossovers">See the crossovers</a>
     </div>
   </div>
+  <div class="winwrap"><div class="win">
+    <div class="bar"><i></i><i></i><i></i><span>Crossover</span></div>
+    <div class="scr" id="scr"></div>
+  </div></div>
+</header>
 
-  <div class="stats">
-    <div class="stat"><b data-count="540">0</b><span>pairs watched</span></div>
-    <div class="stat"><b data-count="9">0</b><span>crossovers</span></div>
-    <div class="stat"><b data-count="60" data-suf="s">0</b><span>between scans</span></div>
+<div class="wrap intro">
+  <p class="stmt">Timing is everything. <span class="g">No matter how good a trader you are, the market's clutter makes you either make mistakes, or reach your signals late. Crossover does the watching. Zero effort, fewer tools, less speculation.</span></p>
+  <div class="nums">
+    <div><b data-count="540">0</b><span>pairs watched</span></div>
+    <div><b data-count="9">0</b><span>crossovers</span></div>
+    <div><b data-count="60" data-suf="s">0</b><span>between scans</span></div>
   </div>
+</div>
 
-  <section id="crossovers">
-    <div class="sh one"><h2>Your signals, ready.<br><span class="g">The crossovers traders actually use. Pick one, or combine them.</span></h2></div>
-    <div class="xgrid" id="xgrid"></div>
-  </section>
+<section id="crossovers">
+  <div class="wrap xhead">
+    <h2>Every crossover, one tap away<br><span class="g">The signals traders actually use. Pick one, or stack them.</span></h2>
+    <div class="arrows"><button id="xPrev" aria-label="Previous"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="m15 6-6 6 6 6"/></svg></button><button id="xNext" aria-label="Next"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="m9 6 6 6-6 6"/></svg></button></div>
+  </div>
+  <div class="track" id="track"></div>
+</section>
 
-  <hr>
+<div class="wrap">
   <section id="d1">
     <div class="sh"><div class="num"><i>01</i>Clarity</div><h2>The market is noise.<br><span class="g">Crossover is the signal.</span></h2></div>
-    <div class="cards">
-      <div class="card"><div class="art" data-anim="noise"></div><h4>No clutter</h4><p>One list, one dot per pair. Green above, red below.</p></div>
-      <div class="card"><div class="art" data-anim="field"></div><h4>Every pair at once</h4><p>540 charts you don't have to open.</p></div>
-      <div class="card"><div class="art" data-anim="setup"></div><h4>Nothing to set up</h4><p>No scripts, no indicators to load. Tap and it's watching.</p></div>
+    <div class="bento">
+      <div class="b s7"><div class="lbl"><h4>Every pair at once</h4><p>540 charts you never have to open. When one crosses, you see it.</p></div><div class="art" data-anim="field"></div></div>
+      <div class="b s5"><div class="lbl"><h4>No clutter</h4><p>All the candles, reduced to one dot per pair. Green above, red below.</p></div><div class="art" data-anim="noise"></div></div>
     </div>
   </section>
 
-  <hr>
   <section id="d2">
     <div class="sh"><div class="num"><i>02</i>Timing</div><h2>Late is the same as wrong.<br><span class="g">See the cross while it still matters.</span></h2></div>
-    <div class="cards">
-      <div class="card"><div class="art" data-anim="fresh"></div><h4>Just crossed</h4><p>Fresh signals rise to the top the moment they fire.</p></div>
-      <div class="card"><div class="art" data-anim="timer"></div><h4>In for</h4><p>How long each signal has held, to the second.</p></div>
-      <div class="card"><div class="art" data-anim="since"></div><h4>Since cross</h4><p>What the move has done since the cross.</p></div>
+    <div class="bento">
+      <div class="b s12 short"><div class="lbl"><h4>In for</h4><p>How long each signal has held, to the second.</p></div><div class="art" data-anim="timer"></div></div>
+      <div class="b s5"><div class="lbl"><h4>Just crossed</h4><p>Fresh signals rise to the top the moment they fire.</p></div><div class="art" data-anim="fresh"></div></div>
+      <div class="b s7"><div class="lbl"><h4>Since cross</h4><p>What the move has done since the cross, live.</p></div><div class="art" data-anim="since"></div></div>
     </div>
   </section>
 
-  <hr>
   <section id="d3">
     <div class="sh"><div class="num"><i>03</i>Conviction</div><h2>Less guessing.<br><span class="g">More agreement.</span></h2></div>
-    <div class="cards">
-      <div class="card"><div class="art" data-anim="agree"></div><h4>Combine</h4><p>Stack crossovers and see only the pairs where they all agree.</p></div>
-      <div class="card"><div class="art" data-anim="tune"></div><h4>Your settings</h4><p>Every length and level is yours to tune.</p></div>
-      <div class="card"><div class="art" data-anim="alert"></div><h4>Alerts</h4><p>Get told when it crosses, on the timeframes you care about.</p></div>
+    <div class="bento">
+      <div class="b s5"><div class="lbl"><h4>Combine</h4><p>Stack crossovers and see only the pairs where they all agree.</p></div><div class="art" data-anim="agree"></div></div>
+      <div class="b s7"><div class="lbl"><h4>Your settings</h4><p>Every length and level is yours to tune.</p></div><div class="art" data-anim="tune"></div></div>
+      <div class="b s12 short"><div class="lbl"><h4>Alerts</h4><p>Get told when it crosses, on the timeframes you care about.</p></div><div class="art" data-anim="alert"></div></div>
     </div>
   </section>
 
-  <hr>
   <section id="how">
     <div class="sh"><div class="num"><i>04</i>How it works</div><h2>Three taps.<br><span class="g">Then let it watch.</span></h2></div>
-    <div class="cards">
-      <div class="card"><div class="art" data-anim="pick"></div><h4>1. Pick a crossover</h4><p>Or several. They all have to agree.</p></div>
-      <div class="card"><div class="art" data-anim="tf"></div><h4>2. Pick a timeframe</h4><p>From 1 minute to 1 day.</p></div>
-      <div class="card"><div class="art" data-anim="who"></div><h4>3. See who just crossed</h4><p>Every pair, sorted by the freshest signal.</p></div>
+    <div class="bento">
+      <div class="b s4 short"><span class="step">1</span><div class="lbl"><h4>Pick a crossover</h4><p>Or several. They all have to agree.</p></div><div class="art" data-anim="pick"></div></div>
+      <div class="b s4 short"><span class="step">2</span><div class="lbl"><h4>Pick a timeframe</h4><p>From 1 minute to 1 day.</p></div><div class="art" data-anim="tf"></div></div>
+      <div class="b s4 short"><span class="step">3</span><div class="lbl"><h4>See who just crossed</h4><p>Every pair, sorted by the freshest signal.</p></div><div class="art" data-anim="who"></div></div>
     </div>
   </section>
 
-  <hr>
   <section id="pricing">
     <div class="sh"><div class="num"><i>05</i>Pricing</div><h2>Simple pricing.<br><span class="g">Placeholder plans until we agree.</span></h2></div>
     <div class="tiers">
@@ -229,11 +321,11 @@ footer .wrap{display:flex;justify-content:space-between;gap:20px}
         <ul><li>Everything in Pro</li><li>Telegram, email and WhatsApp alerts</li><li>Alerts while Crossover is closed</li><li>Priority scanning</li></ul><a class="btn" href="./">Launch Crossover</a></div>
     </div>
   </section>
+</div>
 
-  <div class="close">
-    <h2>Stop watching charts.<br><span class="g">Start catching crosses.</span></h2>
-    <a class="btn" href="./">Launch Crossover <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round"><path d="m9 6 6 6-6 6"/></svg></a>
-  </div>
+<div class="closing"><canvas id="cover2"></canvas><div class="fade"></div>
+  <div class="c"><h2>Stop watching charts.<br><span class="g">Start catching crosses.</span></h2>
+  <a class="btn" href="./">Launch Crossover <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round"><path d="m9 6 6 6-6 6"/></svg></a></div>
 </div>
 <footer><div class="wrap"><span>Crossover</span><span>Binance USDⓈ-M perpetuals · Not financial advice</span></div></footer>
 
@@ -295,62 +387,83 @@ for (const D of DEFS) {
 const NS = 'http://www.w3.org/2000/svg';
 const eio = k => k < .5 ? 4 * k * k * k : 1 - Math.pow(-2 * k + 2, 3) / 2;
 const eout = k => 1 - Math.pow(1 - k, 3);
-const rnd = (s => () => (s = (s * 1664525 + 1013904223) % 4294967296) / 4294967296)(7);
+const seeded = s => () => (s = (s * 1664525 + 1013904223) % 4294967296) / 4294967296;
+const rnd = seeded(7);
 const pct = v => (v > 0 ? '+' : '') + v.toFixed(2) + '%';
 const age = s => { s = Math.floor(s); const h = Math.floor(s / 3600), m = Math.floor(s % 3600 / 60), x = s % 60; return h ? `${h}h ${String(m).padStart(2, '0')}m` : `${m}m ${String(x).padStart(2, '0')}s`; };
 const ageFull = s => { s = Math.floor(s); const h = Math.floor(s / 3600), m = Math.floor(s % 3600 / 60), x = s % 60; return `${h}h ${String(m).padStart(2, '0')}m ${String(x).padStart(2, '0')}s`; };
 const ANIMS = [];
-const reg = (el, frame) => { const a = { el, frame, on: false }; ANIMS.push(a); io.observe(el); };
-const io = new IntersectionObserver(es => { for (const e of es) for (const a of ANIMS) if (a.el === e.target) a.on = e.isIntersecting; }, { rootMargin: '100px' });
+const io = new IntersectionObserver(es => { for (const e of es) for (const a of ANIMS) if (a.el === e.target) a.on = e.isIntersecting; }, { rootMargin: '120px' });
+const reg = (el, frame) => { ANIMS.push({ el, frame, on: false }); io.observe(el); };
 function loop(now) { for (const a of ANIMS) if (a.on) a.frame(now); requestAnimationFrame(loop); }
 const svgEl = (w, h) => { const s = document.createElementNS(NS, 'svg'); s.setAttribute('viewBox', `0 0 ${w} ${h}`); s.setAttribute('preserveAspectRatio', 'xMidYMid meet'); return s; };
-// rolling text: each changed character slides in
+const size = el => [Math.max(200, el.clientWidth), Math.max(200, el.clientHeight)];
 function roll(el, text) {
   const old = el._t || ''; el._t = text;
   if (old.length !== text.length) { el.innerHTML = [...text].map(c => `<span class="ch">${c === ' ' ? '&nbsp;' : c}</span>`).join(''); return; }
   [...text].forEach((c, i) => { if (c !== old[i]) { const sp = el.children[i]; sp.innerHTML = c === ' ' ? '&nbsp;' : c; sp.classList.add('in'); void sp.offsetWidth; sp.classList.remove('in'); } });
 }
+const chev = '<svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round"><path d="m9 6 6 6-6 6"/></svg>';
+const tileSVG = D => { const pts = []; for (let x = 44; x <= 276; x += D.step || 4) pts.push([x, D.main(x)]);
+  return `<svg viewBox="0 -20 320 280"><g transform="translate(160 120) scale(1.02) translate(-160 -120)">${D.stat || ''}${D.dyn ? D.dyn.call(D, y => y, D.main).replace('url(#hatch)', 'none') : ''}<path d="${pd(pts)}" fill="none" stroke="#fff" stroke-width="5" stroke-linejoin="round"/></g></svg>`; };
+const cursorSVG = '<svg viewBox="0 0 24 24" width="100%" height="100%"><path d="M5 3l14 8-6 1.5L10 19z" fill="#fff" stroke="#000" stroke-width="1.2" stroke-linejoin="round"/></svg>';
 const ANIM = {};
 
-/* hero: app close-up, rows tick and fresh crosses jump to the top */
-ANIM.list = el => {
-  el.innerHTML = '<div class="mock"><div class="mhead"><span>Coin</span><span>In for</span></div></div>';
-  const m = el.firstChild, names = ['BTC', 'ETH', 'SOL', 'STRK', 'DOGE', 'XRP', 'ARB', 'OP', 'PEPE', 'SUI'];
-  const rows = names.map((n, i) => ({ n, st: rnd() > .5 ? 'up' : 'dn', t: 400 + rnd() * 9000, c24: (rnd() - .5) * 12, sc: 0, nw: 0 }));
-  rows.forEach(r => { r.sc = (r.st === 'up' ? 1 : -1) * (.5 + rnd() * 6); });
-  rows.sort((a, b) => a.t - b.t);
-  for (const r of rows) {
-    r.el = document.createElement('div'); r.el.className = 'mrow';
-    r.el.innerHTML = '<i class="d"></i><span class="nm"></span><span class="r c24"></span><span class="r sc"></span><span class="pill"></span>';
-    m.appendChild(r.el);
+/* ---------- cover picture: dusk over ridges, drawn once per size ---------- */
+function drawCover(cv, seed) {
+  const w = cv.clientWidth, h = cv.clientHeight; if (!w || !h) return;
+  const dpr = Math.min(2, devicePixelRatio || 1); cv.width = w * dpr; cv.height = h * dpr;
+  const c = cv.getContext('2d'); c.setTransform(dpr, 0, 0, dpr, 0, 0); const r = seeded(seed);
+  const sky = c.createLinearGradient(0, 0, 0, h);
+  sky.addColorStop(0, '#050607'); sky.addColorStop(.35, '#0a0d0f'); sky.addColorStop(.42, '#151d1c'); sky.addColorStop(.52, '#24332c'); sky.addColorStop(1, '#0b0e0d');
+  c.fillStyle = sky; c.fillRect(0, 0, w, h);
+  const glow = (x, y, rad, col) => { const g = c.createRadialGradient(x, y, 0, x, y, rad); g.addColorStop(0, col); g.addColorStop(1, 'rgba(0,0,0,0)'); c.fillStyle = g; c.fillRect(0, 0, w, h); };
+  glow(w * .52, h * .5, w * .55, 'rgba(61,220,151,.13)');
+  glow(w * .18, h * .55, w * .35, 'rgba(120,150,170,.06)');
+  glow(w * .85, h * .5, w * .3, 'rgba(160,140,120,.04)');
+  // stars
+  const n = Math.floor(w * h / 1800);
+  for (let i = 0; i < n; i++) {
+    const x = r() * w, y = Math.pow(r(), 1.6) * h * .5, a = Math.pow(r(), 2.2) * .85, s = r() < .02 ? 1.3 : r() < .2 ? .8 : .5;
+    c.fillStyle = `rgba(255,255,255,${a.toFixed(3)})`; c.beginPath(); c.arc(x, y, s, 0, 6.283); c.fill();
   }
-  let last = 0, ev = 0;
-  const paint = () => rows.forEach((r, i) => {
-    r.el.style.transform = `translateY(${62 + i * 58}px)`;
-    r.el.children[0].className = 'd ' + r.st;
-    r.el.children[1].innerHTML = r.n + (r.nw > 0 ? '<span class="nb">NEW</span>' : '');
-    r.el.children[2].textContent = pct(r.c24); r.el.children[2].className = 'r c24 ' + (r.c24 > 0 ? 'up-t' : 'dn-t');
-    r.el.children[3].textContent = pct(r.sc); r.el.children[3].className = 'r sc ' + (r.sc > 0 ? 'up-t' : 'dn-t');
-    r.el.children[4].textContent = age(r.t); r.el.children[4].className = 'pill ' + r.st;
+  for (let i = 0; i < 14; i++) { const x = r() * w, y = r() * h * .5; glow(x, y, 7, 'rgba(255,255,255,.18)'); c.fillStyle = '#fff'; c.fillRect(x - .6, y - .6, 1.2, 1.2); }
+  // ridges, far to near
+  const md = (N, rough) => { const a = new Array(N + 1).fill(0); a[0] = r(); a[N] = r(); let st = N, sc = 1; while (st > 1) { const hs = st / 2; for (let i = hs; i < N; i += st) a[i] = (a[i - hs] + a[i + hs]) / 2 + (r() - .5) * sc; sc *= rough; st = hs; }
+    const lo = Math.min(...a), hi = Math.max(...a); return a.map(v => (v - lo) / (hi - lo)); };
+  const L = [
+    { base: .45, amp: .10, col: [31, 42, 39], rough: .52, rim: .05 },
+    { base: .52, amp: .11, col: [24, 32, 30], rough: .55, rim: .045 },
+    { base: .60, amp: .12, col: [17, 22, 21], rough: .58, rim: .04 },
+    { base: .69, amp: .12, col: [12, 15, 15], rough: .62, rim: .035 },
+    { base: .79, amp: .10, col: [8, 10, 10], rough: .66, rim: .03 },
+  ];
+  L.forEach((l, li) => {
+    const N = 512, a = md(N, l.rough);
+    c.beginPath(); c.moveTo(0, h);
+    for (let i = 0; i <= N; i++) c.lineTo(i / N * w, h * (l.base - a[i] * l.amp));
+    c.lineTo(w, h); c.closePath(); c.fillStyle = `rgb(${l.col})`; c.fill();
+    c.beginPath(); for (let i = 0; i <= N; i++) c[i ? 'lineTo' : 'moveTo'](i / N * w, h * (l.base - a[i] * l.amp));
+    c.strokeStyle = `rgba(200,255,230,${l.rim})`; c.lineWidth = 1; c.stroke();
+    // haze band at the foot of each ridge
+    const hz = c.createLinearGradient(0, h * (l.base - .02), 0, h * (l.base + .06));
+    hz.addColorStop(0, 'rgba(40,60,54,0)'); hz.addColorStop(1, `rgba(40,60,54,${.10 - li * .015})`);
+    c.fillStyle = hz; c.fillRect(0, h * (l.base - .02), w, h * .08);
   });
-  paint();
-  return now => {
-    if (now - last < 1000) return; last = now;
-    for (const r of rows) { r.t += 1; r.sc += (rnd() - .48) * .12 * (r.st === 'up' ? 1 : -1); r.c24 += (rnd() - .5) * .05; if (r.nw > 0) r.nw--; }
-    if (++ev % 4 === 0) { // a fresh cross
-      const i = 2 + Math.floor(rnd() * (rows.length - 2)), r = rows.splice(i, 1)[0];
-      r.st = r.st === 'up' ? 'dn' : 'up'; r.t = 0; r.sc = 0; r.nw = 6; rows.unshift(r);
-      r.el.classList.add('flash'); setTimeout(() => r.el.classList.remove('flash'), 900);
-    }
-    paint();
-  };
-};
+  // grain
+  const g = document.createElement('canvas'); g.width = g.height = 160; const gc = g.getContext('2d'), id = gc.createImageData(160, 160);
+  for (let i = 0; i < id.data.length; i += 4) { const v = r() * 255; id.data[i] = id.data[i + 1] = id.data[i + 2] = v; id.data[i + 3] = 14; }
+  gc.putImageData(id, 0, 0); c.fillStyle = c.createPattern(g, 'repeat'); c.fillRect(0, 0, w, h);
+}
+const covers = [['cover', 11], ['cover2', 29]];
+const paintCovers = () => covers.forEach(([id, s]) => drawCover(document.getElementById(id), s));
+paintCovers(); let rz; addEventListener('resize', () => { clearTimeout(rz); rz = setTimeout(paintCovers, 200); });
+document.fonts && document.fonts.ready.then(() => {});
 
-/* hero: chart close-up, Polar-style, sliding with endpoints pinned right */
-ANIM.chart = el => {
+/* ---------- chart close-up (used inside the app mock) ---------- */
+ANIM.chart = (el, W = 600, H = 420) => {
   el.innerHTML = `<div class="cx"><div class="h" data-h>Bullish since the cross</div><div class="kv"><div><small>Since cross</small><b data-s>+0.00%</b></div><div style="text-align:right"><small>Price</small><b data-p>0</b></div></div></div>`;
-  const cx = el.firstChild, W = 600, H = 420, s = svgEl(W, H); cx.appendChild(s);
-  const lg = document.createElement('div'); lg.className = 'lg'; lg.innerHTML = '<span><i></i>EMA 5</span><span><i class="ds"></i>BB mid</span>'; cx.appendChild(lg);
+  const cx = el.firstChild, s = svgEl(W, H); s.setAttribute('preserveAspectRatio', 'none'); cx.appendChild(s);
   const N = 46, STEP = 900, P = [], E = [], M = []; let px = 64000, t0 = 0, ph = 0;
   const step = () => { ph += .19; px *= 1 + Math.sin(ph) * .0042 + (rnd() - .5) * .0024; return px; };
   const ema = (prev, v) => prev + (v - prev) * (2 / 6);
@@ -360,10 +473,10 @@ ANIM.chart = el => {
   return now => {
     if (!t0) t0 = now;
     let p = (now - t0) / STEP;
-    if (p >= 1) { // commit the live point
+    if (p >= 1) {
       P.push(next); E.push(ema(E[E.length - 1], next)); M.push(P.slice(-20).reduce((a, b) => a + b, 0) / 20);
       const ns = E[E.length - 1] > M[M.length - 1]; if (ns !== side) { side = ns; crossPx = next; }
-      next = step(); t0 = now; p = 0;
+      next = step(); t0 = now; p = Math.min(p - 1, .99);
     }
     const k = P.length - 1, e = eio(p);
     const lv = P[k] + (next - P[k]) * e, le = E[k] + (ema(E[k], next) - E[k]) * e;
@@ -373,77 +486,217 @@ ANIM.chart = el => {
     A.push([W - 14, le]); B.push([W - 14, lm]);
     const vals = [...A, ...B].map(q => q[1]); let tl = Math.min(...vals), th = Math.max(...vals); const pad = (th - tl) * .12; tl -= pad; th += pad;
     if (!lo) { lo = tl; hi = th; } lo += (tl - lo) * .06; hi += (th - hi) * .06;
-    const Y = v => 10 + (1 - (v - lo) / (hi - lo)) * (H - 40);
+    const Y = v => 8 + (1 - (v - lo) / (hi - lo)) * (H - 16);
     const pts = a => a.map(q => [Math.max(0, q[0]), Y(q[1])]);
     const pa = pts(A), pb = pts(B), f = q => q[0].toFixed(1) + ' ' + q[1].toFixed(1);
     const path = a => a.map((q, i) => (i ? 'L' : 'M') + f(q)).join('');
     s.innerHTML = `<defs><pattern id="hh" width="7" height="7" patternUnits="userSpaceOnUse" patternTransform="rotate(45)"><line x1="0" y1="0" x2="0" y2="7" stroke="#2e2e2e"/></pattern></defs>
-      <line x1="0" x2="${W}" y1="${H * .33}" y2="${H * .33}" stroke="#1e1e1e" stroke-dasharray="1 5"/><line x1="0" x2="${W}" y1="${H * .66}" y2="${H * .66}" stroke="#1e1e1e" stroke-dasharray="1 5"/>
       <path d="${path(pa)}L${[...pb].reverse().map(f).join('L')}Z" fill="url(#hh)"/>
-      <path d="${path(pb)}" fill="none" stroke="#8a8a8a" stroke-width="1.5" stroke-dasharray="3 3"/>
-      <path d="${path(pa)}" fill="none" stroke="#fff" stroke-width="2" stroke-linejoin="round"/>
-      <circle cx="${W - 14}" cy="${Y(lm).toFixed(1)}" r="4" fill="#8a8a8a"/><circle cx="${W - 14}" cy="${Y(le).toFixed(1)}" r="6" fill="#fff"/>`;
+      <path d="${path(pb)}" fill="none" stroke="#8a8a8a" stroke-width="1.5" stroke-dasharray="3 3" vector-effect="non-scaling-stroke"/>
+      <path d="${path(pa)}" fill="none" stroke="#fff" stroke-width="2" stroke-linejoin="round" vector-effect="non-scaling-stroke"/>`;
     const sc = (lv - crossPx) / crossPx * 100;
     qs('[data-h]').textContent = side ? 'Bullish since the cross' : 'Bearish since the cross';
     const sb = qs('[data-s]'); sb.textContent = pct(sc); sb.className = sc >= 0 ? 'up-t' : 'dn-t';
-    qs('[data-p]').textContent = lv.toLocaleString(undefined, { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+    qs('[data-p]').textContent = lv.toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+    return { sc, side };
   };
 };
 
-/* 01 · noise collapses into one dot per row */
+/* ---------- the app mock in the hero ---------- */
+(() => {
+  const scr = document.getElementById('scr');
+  const ap = document.createElement('div'); ap.className = 'ap'; scr.appendChild(ap);
+  const icon = '<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="1.8" stroke-linecap="round"><path d="M2 17C7 17 9 6 14 7s5 6 8 5"/><path d="M2 9c6 0 9 4 12 5s5 1 8-1" opacity=".4"/></svg>';
+  ap.innerHTML = `<aside><div class="mlogo">${icon}Crossover</div><div class="msmall">Active crossovers</div><div class="mact" id="mAct"></div>
+      <div class="mfoot"><div style="display:flex;align-items:center;gap:9px"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="#cfcfcf" stroke-width="1.8"><circle cx="12" cy="12" r="3"/><path d="M12 2v3M12 19v3M2 12h3M19 12h3M4.9 4.9l2.1 2.1M17 17l2.1 2.1M4.9 19.1 7 17M17 7l2.1-2.1"/></svg>Settings</div><div class="lv"><i class="d up"></i><span id="mLive">Live · 15m · next scan 57s</span></div></div></aside>
+    <div class="mm">
+      <div class="tb"><div><div class="tt" id="mTitle"></div><div class="lgd" id="mLgd"></div></div>
+        <div class="seg2">${['1m', '3m', '5m', '15m', '30m', '1h', '2h', '4h', '1d'].map(t => `<span class="${t === '15m' ? 'on' : ''}">${t}</span>`).join('')}</div>
+        <div class="scan"><svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="#000" stroke-width="2.4" stroke-linecap="round"><path d="M21 12a9 9 0 1 1-3-6.7L21 8"/><path d="M21 3v5h-5"/></svg>Scan</div></div>
+      <div class="mtiles" id="mTiles"></div>
+      <div class="mstats"><div><small><i class="d up"></i>Bullish</small><b id="mBu">0</b></div><div><small><i class="d dn"></i>Bearish</small><b id="mBe">0</b></div><div><small><i class="d w"></i>Just crossed</small><b id="mJu">0</b></div></div>
+      <div class="msearch"><div><svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="#5a5a5a" stroke-width="2"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg>Search coin, e.g. STRK</div><div>All pairs</div></div>
+      <div class="mlist"><div class="mh"><span></span><span>Coin</span><span>24h</span><span>Since cross</span><span>In for</span></div><div class="mrows" id="mRows"></div></div>
+    </div><div class="mcur" id="mCur">${cursorSVG}</div>`;
+  const $ = id => ap.querySelector('#' + id);
+  const fit = () => { const s = scr.clientWidth / 1280; ap.style.transform = `scale(${s})`; ap._s = s; };
+  fit(); new ResizeObserver(fit).observe(scr);
+
+  // tiles
+  const tiles = DEFS.map((D, i) => { const t = document.createElement('div'); t.className = 'mtl'; t.innerHTML = `<i></i>${tileSVG(D)}<em>${D.name.replace(' × ', '&nbsp;×&nbsp;')}</em>`; $('mTiles').appendChild(t); return t; });
+  let sel = [0];
+  const legends = { 0: ['EMA above the BB mid', 'below it'] };
+  const renderSel = () => {
+    tiles.forEach((t, i) => t.classList.toggle('on', sel.includes(i)));
+    $('mAct').innerHTML = sel.map(i => `<div>${icon.replace('width="16" height="16"', 'width="14" height="14"')}${DEFS[i].name}<b>▾</b></div>`).join('');
+    $('mTitle').textContent = sel.map(i => DEFS[i].name).join(' + ');
+    const lg = sel.length === 1 ? legends[sel[0]] || ['Above', 'below'] : ['All agree up', 'all agree down'];
+    $('mLgd').innerHTML = `<i class="d up"></i>${lg[0]}<i class="d dn"></i>${lg[1]}`;
+  };
+  renderSel();
+
+  // rows
+  const names = ['BTC', 'ETH', 'SOL', 'STRK', 'DOGE', 'XRP', 'ARB', 'OP', 'PEPE', 'SUI', 'LINK', 'AVAX'];
+  const rows = names.map(n => ({ n, st: rnd() > .45 ? 'up' : 'dn', t: 300 + rnd() * 9000, c24: (rnd() - .5) * 12, nw: 0 }));
+  rows.forEach(r => { r.sc = (r.st === 'up' ? 1 : -1) * (.4 + rnd() * 5); });
+  rows.sort((a, b) => a.t - b.t);
+  const bell = '<svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="#5a5a5a" stroke-width="1.8" stroke-linecap="round"><path d="M6 8a6 6 0 1 1 12 0c0 7 3 8 3 8H3s3-1 3-8"/><path d="M10 20a2 2 0 0 0 4 0"/></svg>';
+  for (const r of rows) {
+    r.el = document.createElement('div'); r.el.className = 'mr';
+    r.el.innerHTML = '<i class="d"></i><span class="nm"></span><span class="r c24"></span><span class="r sc"></span><span class="pill"></span>';
+    $('mRows').appendChild(r.el);
+  }
+  // detail panel with the live chart
+  const det = document.createElement('div'); det.className = 'mdet';
+  det.innerHTML = `<div class="in"><div class="top"><span id="dTop">EMA × BB · 15m</span><span style="display:flex;gap:16px;align-items:center">Open on Binance ↗<span class="x" id="dX">✕</span></span></div><div class="chb" id="dChart"></div>
+    <div class="sd"><h5>Signal details</h5><div>Crossed<em id="dAt" style="margin-right:auto">07:30</em><span id="dDir"></span></div><div>In for<span id="dFor"></span></div><div>Since cross<span id="dSc"></span></div><div>Best move<em style="margin-right:auto">since cross</em><span id="dBest"></span></div><div>Last signal<em style="margin-right:auto">prior run</em><span class="up-t">+6.79%</span></div></div></div>`;
+  $('mRows').appendChild(det);
+  const chartFrame = ANIM.chart(det.querySelector('#dChart'), 640, 170);
+  let open = null, best = 0;
+
+  const paint = () => {
+    let y = 0, ups = 0, just = 0;
+    rows.forEach(r => {
+      r.el.style.transform = `translateY(${y}px)`; y += 44;
+      if (r === open) { det.style.transform = `translateY(${y}px)`; y += det.classList.contains('open') ? 302 : 0; }
+      r.el.classList.toggle('sel', r === open);
+      r.el.children[0].className = 'd ' + r.st;
+      r.el.children[1].innerHTML = r.n + (r.nw > 0 ? '<span class="nb">NEW</span>' : '');
+      r.el.children[2].textContent = pct(r.c24); r.el.children[2].className = 'r c24 ' + (r.c24 > 0 ? 'up-t' : 'dn-t');
+      r.el.children[3].textContent = pct(r.sc); r.el.children[3].className = 'r sc ' + (r.sc > 0 ? 'up-t' : 'dn-t');
+      r.el.children[4].textContent = age(r.t); r.el.children[4].className = 'pill ' + r.st;
+      if (r.st === 'up') ups++; if (r.t < 900) just++;
+    });
+    $('mBu').textContent = 120 + ups * 31 - sel.length * 38; $('mBe').textContent = 98 + (rows.length - ups) * 27 - sel.length * 41; $('mJu').textContent = just;
+  };
+  paint();
+
+  // cursor choreography
+  const cur = $('mCur');
+  const at = (el, dx = .5, dy = .5) => { const a = ap.getBoundingClientRect(), b = el.getBoundingClientRect(), s = ap._s || 1;
+    cur.style.left = ((b.left - a.left) / s + b.width / s * dx) + 'px'; cur.style.top = ((b.top - a.top) / s + b.height / s * dy) + 'px'; };
+  const park = () => { cur.style.left = '1190px'; cur.style.top = '770px'; };
+  const click = fn => { cur.classList.add('down'); setTimeout(() => { cur.classList.remove('down'); fn(); }, 160); };
+  const reshuffle = () => { for (let i = 0; i < 4; i++) { const r = rows[1 + Math.floor(rnd() * (rows.length - 1))]; r.st = r.st === 'up' ? 'dn' : 'up'; r.t = 20 + rnd() * 600; r.sc = (r.st === 'up' ? 1 : -1) * rnd() * .6; r.el.classList.add('flash'); setTimeout(() => r.el.classList.remove('flash'), 900); } rows.sort((a, b) => a.t - b.t); };
+  const EV = [
+    [2600, () => at(tiles[4], .5, .4)],
+    [3800, () => click(() => { tiles[4].classList.add('press'); setTimeout(() => tiles[4].classList.remove('press'), 200); sel = [0, 4]; renderSel(); reshuffle(); paint(); })],
+    [5600, () => at(rows[0].el, .12, .5)],
+    [6800, () => click(() => { open = rows[0]; best = 0; $('dTop').textContent = `${$('mTitle').textContent} · 15m`; det.classList.add('open'); paint(); })],
+    [13400, () => at($('dX'))],
+    [14600, () => click(() => { det.classList.remove('open'); paint(); setTimeout(() => { open = null; paint(); }, 700); })],
+    [15800, () => at(tiles[4], .5, .4)],
+    [17000, () => click(() => { sel = [0]; renderSel(); reshuffle(); paint(); })],
+    [18200, park],
+  ];
+  const CY = 20000; let t0 = 0, lastK = -1, lastTick = 0, ev = 0, scan = 57;
+  park();
+  reg(scr, now => {
+    if (!t0) t0 = now;
+    const k = (now - t0) % CY;
+    if (k < lastK) EV.forEach(e => e.done = false);
+    for (const e of EV) if (!e.done && k >= e[0]) { e.done = true; e[1](); }
+    lastK = k;
+    if (now - lastTick > 1000) {
+      lastTick = now; scan = scan > 0 ? scan - 1 : 59; $('mLive').textContent = `Live · 15m · next scan ${scan}s`;
+      for (const r of rows) { r.t += 1; r.sc += (rnd() - .48) * .1 * (r.st === 'up' ? 1 : -1); r.c24 += (rnd() - .5) * .05; if (r.nw > 0) r.nw--; }
+      if (!open && ++ev % 3 === 0) {
+        const i = 2 + Math.floor(rnd() * (rows.length - 2)), r = rows.splice(i, 1)[0];
+        r.st = r.st === 'up' ? 'dn' : 'up'; r.t = 0; r.sc = 0; r.nw = 5; rows.unshift(r);
+        r.el.classList.add('flash'); setTimeout(() => r.el.classList.remove('flash'), 900);
+      }
+      paint();
+    }
+    if (open && det.classList.contains('open')) {
+      const o = chartFrame(now); open.st = o.side ? 'up' : 'dn'; open.sc = o.sc; best = o.side ? Math.max(best, o.sc) : Math.min(best, o.sc);
+      const dd = $('dDir'); dd.textContent = o.side ? 'Up ↑' : 'Down ↓'; dd.className = o.side ? 'up-t' : 'dn-t';
+      $('dFor').textContent = age(open.t); const ds = $('dSc'); ds.textContent = pct(o.sc); ds.className = o.sc >= 0 ? 'up-t' : 'dn-t';
+      const db = $('dBest'); db.textContent = pct(best); db.className = best >= 0 ? 'up-t' : 'dn-t';
+    }
+  });
+})();
+
+/* ---------- crossovers carousel ---------- */
+const LONG = {
+  emaBb: 'A fast EMA crosses the Bollinger middle band. Momentum turns before the bands catch up.',
+  macd0: 'The MACD line crosses zero. The short-term trend has overtaken the long one.',
+  macdSig: 'MACD crosses its signal line. The earliest sign that momentum is shifting.',
+  emaX: 'A fast EMA crosses a slow one. The classic trend change, without opening a chart.',
+  rsi: 'RSI crosses 50. Buyers, or sellers, just took control.',
+  st: 'Price breaks the Supertrend and it flips sides. Clean, trend-following, no guesswork.',
+  stoch: '%K crosses %D. Strongest when it happens out of overbought or oversold.',
+  vwap: "Price crosses the day's volume-weighted average, where the session's money sits.",
+  cloud: 'Price leaves the Ichimoku cloud. While inside it, the last signal holds.',
+};
+const track = document.getElementById('track'), SC = 1.0, CC = 9000;
+for (const D of DEFS) {
+  const c = document.createElement('div'); c.className = 'xcell';
+  const pts = []; for (let x = 44; x <= 276; x += D.step || 2) pts.push([x, D.main(x)]);
+  const cx = 160 + (D.node[0] - 160) * SC, cy = 120 + (D.node[1] - 120) * SC;
+  c.innerHTML = `<h4>${D.name}</h4><p>${LONG[D.id] || D.desc}</p><div class="art"><svg viewBox="20 20 280 200"><defs><pattern id="hatch-${D.id}" width="8" height="8" patternUnits="userSpaceOnUse" patternTransform="rotate(45)"><line x1="0" y1="0" x2="0" y2="8" stroke="#262626"/></pattern></defs>
+    <g class="sc" transform="translate(160 120) scale(${SC}) translate(-160 -120)">${D.stat || ''}${D.dyn ? D.dyn.call(D, y => y, D.main).replace('url(#hatch)', `url(#hatch-${D.id})`) : ''}
+    <path d="${pd(pts)}" fill="none" stroke="#333" stroke-width="1.25"/><path class="lit" d="${pd(pts)}" fill="none" stroke="#fff" stroke-width="1.25" stroke-linecap="round" pathLength="1"/></g>
+    <circle class="ring" cx="${cx}" cy="${cy.toFixed(1)}" r="4" fill="none" stroke="#3ddc97" stroke-width="1" stroke-opacity="0"/><circle class="node" cx="${cx}" cy="${cy.toFixed(1)}" r="3.5" fill="#090909" stroke="#555" stroke-width="1"/></svg></div>`;
+  track.appendChild(c);
+  const lit = c.querySelector('.lit'), ring = c.querySelector('.ring'), node = c.querySelector('.node'), off = rnd() * CC; let fired = -1;
+  reg(c, now => {
+    const k = ((now + off) % CC) / CC, a = eio(Math.min(1, k / .45)), b = eio(Math.max(0, (k - .62) / .33));
+    lit.setAttribute('stroke-dasharray', `${Math.max(0, a - b).toFixed(4)} 2`); lit.setAttribute('stroke-dashoffset', (-b).toFixed(4));
+    const nx = D.node[0], hx = 44 + a * 232, tx = 44 + b * 232;
+    if (k < .02) fired = -1; else if (fired < 0 && hx >= nx) fired = now;
+    const on = fired >= 0 && tx < nx, rk = on ? Math.min(1, (now - fired) / 3000) : 0;
+    node.setAttribute('fill', on ? '#3ddc97' : '#090909'); node.setAttribute('stroke', on ? '#3ddc97' : '#555');
+    ring.setAttribute('r', (4 + rk * 18).toFixed(1)); ring.setAttribute('stroke-opacity', on ? ((1 - rk) * .6).toFixed(3) : 0);
+  });
+}
+const tail = document.createElement('div'); tail.className = 'tail'; track.appendChild(tail);
+const xPrev = document.getElementById('xPrev'), xNext = document.getElementById('xNext');
+const cellW = () => track.querySelector('.xcell').getBoundingClientRect().width;
+const upd = () => { xPrev.disabled = track.scrollLeft < 4; xNext.disabled = track.scrollLeft > track.scrollWidth - track.clientWidth - 4; };
+xPrev.onclick = () => track.scrollBy({ left: -cellW(), behavior: 'smooth' });
+xNext.onclick = () => track.scrollBy({ left: cellW(), behavior: 'smooth' });
+track.addEventListener('scroll', upd, { passive: true }); upd();
+// drag to scroll with a mouse
+let dx = null;
+track.addEventListener('pointerdown', e => { if (e.pointerType !== 'mouse') return; dx = { x: e.clientX, s: track.scrollLeft }; track.classList.add('drag'); });
+addEventListener('pointermove', e => { if (dx) track.scrollLeft = dx.s - (e.clientX - dx.x); });
+addEventListener('pointerup', () => { if (!dx) return; dx = null; track.classList.remove('drag'); const w = cellW(); track.scrollTo({ left: Math.round(track.scrollLeft / w) * w, behavior: 'smooth' }); });
+
+/* ---------- 01 · the whole market as a field of dots ---------- */
+ANIM.field = el => {
+  const [W, H] = size(el), s = svgEl(W, H); el.appendChild(s);
+  const sp = 20, top = 170, cols = Math.floor((W - 68) / sp), rws = Math.max(4, Math.floor((H - top - 40) / sp)), dots = [];
+  const ox = (W - (cols - 1) * sp) / 2, oy = top + ((H - top - 40) - (rws - 1) * sp) / 2;
+  for (let r = 0; r < rws; r++) for (let c = 0; c < cols; c++) { const d = document.createElementNS(NS, 'circle'); d.setAttribute('cx', ox + c * sp); d.setAttribute('cy', oy + r * sp); d.setAttribute('r', 2.2); d.setAttribute('fill', '#242424'); s.appendChild(d); dots.push({ d, t: -1e9, c: '' }); }
+  const every = 90 * 264 / dots.length * 1.4; let last = 0;
+  return now => {
+    if (now - last > every) { last = now; const x = dots[Math.floor(rnd() * dots.length)]; x.t = now; x.c = rnd() > .5 ? '#3ddc97' : '#ff5c5c'; }
+    for (const x of dots) { const a = (now - x.t) / 2800; if (a < 1) { x.d.setAttribute('fill', x.c); x.d.setAttribute('opacity', (1 - eout(a) * .85).toFixed(2)); x.d.setAttribute('r', (2.2 + (1 - a) * 1.4).toFixed(2)); } else if (x.c) { x.c = ''; x.d.setAttribute('fill', '#242424'); x.d.setAttribute('opacity', 1); x.d.setAttribute('r', 2.2); } }
+  };
+};
+
+/* ---------- 01 · candles collapse into one dot per row ---------- */
 ANIM.noise = el => {
-  const W = 400, H = 300, s = svgEl(W, H); el.appendChild(s); const R = 6, C = 16, rows = [];
-  for (let r = 0; r < R; r++) { const c = []; let v = 0; for (let i = 0; i < C; i++) { v += (rnd() - .5) * 10; c.push([v, 4 + rnd() * 10]); } rows.push({ c, st: rnd() > .5 }); }
-  const CY = 6400;
+  const [W, H] = size(el), s = svgEl(W, H); el.appendChild(s);
+  const R = 7, top = 190, gap = (H - top - 60) / (R - 1), x0 = 50, C = Math.floor((W - 100) / 15), rows = [];
+  for (let r = 0; r < R; r++) { const c = []; let v = 0; for (let i = 0; i < C; i++) { v += (rnd() - .5) * 10; c.push([v, 4 + rnd() * 12]); } rows.push({ c, st: rnd() > .5 }); }
+  const CY = 6800, barW = (W - x0 - 70) * .55;
   return now => {
     const k = (now % CY) / CY, col = k < .32 ? 0 : k < .55 ? eio((k - .32) / .23) : k < .88 ? 1 : 1 - eio((k - .88) / .12);
     let h = '';
     rows.forEach((r, ri) => {
-      const y = 50 + ri * 40, x0 = 70;
+      const y = top + ri * gap;
       r.c.forEach(([v, len], i) => {
-        const x = x0 + i * 17, jit = Math.sin(now / 300 + i + ri) * 2;
-        const cx = x + (x0 - x) * col, op = 1 - col;
-        h += `<line x1="${cx.toFixed(1)}" x2="${cx.toFixed(1)}" y1="${(y + v * .25 - len / 2 + jit).toFixed(1)}" y2="${(y + v * .25 + len / 2 + jit).toFixed(1)}" stroke="#4a4a4a" stroke-width="2" opacity="${op.toFixed(2)}"/>`;
+        const x = x0 + i * 15, jit = Math.sin(now / 300 + i + ri) * 2, cx = x + (x0 - x) * col;
+        h += `<line x1="${cx.toFixed(1)}" x2="${cx.toFixed(1)}" y1="${(y + v * .25 - len / 2 + jit).toFixed(1)}" y2="${(y + v * .25 + len / 2 + jit).toFixed(1)}" stroke="#4a4a4a" stroke-width="2" opacity="${(1 - col).toFixed(2)}"/>`;
       });
-      const c = r.st ? '#3ddc97' : '#ff5c5c';
-      h += `<circle cx="${x0}" cy="${y}" r="${(4 * col).toFixed(2)}" fill="${c}"/><rect x="${x0 + 18}" y="${y - 3}" width="${(70 * col).toFixed(1)}" height="6" fill="#1e1e1e"/>`;
+      h += `<circle cx="${x0}" cy="${y}" r="${(4 * col).toFixed(2)}" fill="${r.st ? '#3ddc97' : '#ff5c5c'}"/><rect x="${x0 + 20}" y="${y - 3}" width="${(barW * col).toFixed(1)}" height="6" fill="#1e1e1e"/>`;
     });
     s.innerHTML = h;
   };
 };
 
-/* 01 · a field of pairs, crosses light up */
-ANIM.field = el => {
-  const W = 400, H = 300, s = svgEl(W, H); el.appendChild(s); const cols = 22, rws = 12, dots = [];
-  for (let r = 0; r < rws; r++) for (let c = 0; c < cols; c++) { const d = document.createElementNS(NS, 'circle'); d.setAttribute('cx', 32 + c * 16); d.setAttribute('cy', 62 + r * 16); d.setAttribute('r', 2.2); d.setAttribute('fill', '#262626'); s.appendChild(d); dots.push({ d, t: -1e9, c: '' }); }
-  let last = 0;
-  return now => {
-    if (now - last > 90) { last = now; const x = dots[Math.floor(rnd() * dots.length)]; x.t = now; x.c = rnd() > .5 ? '#3ddc97' : '#ff5c5c'; }
-    for (const x of dots) { const a = (now - x.t) / 2600; if (a < 1) { x.d.setAttribute('fill', x.c); x.d.setAttribute('opacity', (1 - eout(a) * .85).toFixed(2)); x.d.setAttribute('r', (2.2 + (1 - a) * 1.2).toFixed(2)); } else if (x.c) { x.c = ''; x.d.setAttribute('fill', '#262626'); x.d.setAttribute('opacity', 1); x.d.setAttribute('r', 2.2); } }
-  };
-};
-
-/* tile helper: a mini crossover tile */
-const tileSVG = D => { const pts = []; for (let x = 44; x <= 276; x += D.step || 4) pts.push([x, D.main(x)]);
-  return `<svg viewBox="0 -20 320 280"><g transform="translate(160 120) scale(1.02) translate(-160 -120)">${D.stat || ''}${D.dyn ? D.dyn.call(D, y => y, D.main).replace('url(#hatch)', 'none') : ''}<path d="${pd(pts)}" fill="none" stroke="#fff" stroke-width="5" stroke-linejoin="round"/></g></svg>`; };
-const cursorSVG = '<svg viewBox="0 0 24 24"><path d="M5 3l14 8-6 1.5L10 19z" fill="#fff" stroke="#000" stroke-width="1.2" stroke-linejoin="round"/></svg>';
-
-/* 01 · tap a tile and it's watching */
-ANIM.setup = el => {
-  const D = DEFS[0];
-  el.innerHTML = `<div class="mt" style="left:38%;width:24%"><i class="on"></i>${tileSVG(D)}<em>EMA × BB</em></div><div class="cur">${cursorSVG}</div>`;
-  const t = el.querySelector('.mt'), c = el.querySelector('.cur'); let st = -1;
-  return now => {
-    const k = Math.floor((now % 5200) / 5200 * 10);
-    if (k === st) return; st = k;
-    if (k === 0) { t.classList.remove('act'); c.style.left = '80%'; c.style.top = '85%'; }
-    if (k === 2) { c.style.left = '52%'; c.style.top = '50%'; }
-    if (k === 4) { c.classList.add('down'); setTimeout(() => { c.classList.remove('down'); t.classList.add('act'); }, 150); }
-    if (k === 6) { c.style.left = '82%'; c.style.top = '80%'; }
-  };
-};
-
-/* 02 · fresh crosses slide in at the top */
+/* ---------- 02 · fresh crosses slide in at the top ---------- */
 ANIM.fresh = el => {
   const names = ['SOL', 'LINK', 'AVAX', 'TIA', 'INJ', 'NEAR', 'SEI', 'APT', 'WIF'], items = [];
   let n = 0, last = 0;
@@ -451,42 +704,43 @@ ANIM.fresh = el => {
     const r = document.createElement('div'), up = rnd() > .5; r.className = 'crow';
     r.innerHTML = `<i class="d ${up ? 'up' : 'dn'}"></i><span>${names[n++ % names.length]}<span class="nb">NEW</span></span><span class="pill ${up ? 'up' : 'dn'}">0m 00s</span>`;
     el.appendChild(r); items.unshift({ el: r, t: performance.now() });
-    if (items.length > 4) { const o = items.pop(); o.el.classList.remove('on'); setTimeout(() => o.el.remove(), 500); }
+    if (items.length > 6) { const o = items.pop(); o.el.classList.remove('on'); setTimeout(() => o.el.remove(), 500); }
     requestAnimationFrame(() => r.classList.add('on'));
   };
-  for (let i = 0; i < 4; i++) add();
+  for (let i = 0; i < 6; i++) add();
   return now => {
     if (now - last > 2600) { last = now; add(); }
     items.forEach((it, i) => {
-      it.el.style.top = `calc(22% + ${i * 48}px)`;
-      const s = (now - it.t) / 1000 * 7; it.el.lastChild.textContent = age(s);
+      it.el.style.top = `${170 + i * 50}px`;
+      it.el.lastChild.textContent = age((now - it.t) / 1000 * 7);
       const nb = it.el.querySelector('.nb'); if (nb) nb.style.opacity = i ? 0 : 1;
     });
   };
 };
 
-/* 02 · big ticking timer */
+/* ---------- 02 · giant ticking timer ---------- */
 ANIM.timer = el => {
-  el.innerHTML = '<div class="big"><div><small>In for</small><b></b></div></div>';
+  el.innerHTML = '<div class="huge"><b></b></div>';
   const b = el.querySelector('b'), base = 3 * 3600 + 52 * 60 + 14; let start = 0, lastS = -1;
   return now => { if (!start) start = now; const s = base + Math.floor((now - start) / 1000); if (s !== lastS) { lastS = s; roll(b, ageFull(s)); } };
 };
 
-/* 02 · since-cross percentage with a growing sparkline */
+/* ---------- 02 · since-cross percentage with a growing line ---------- */
 ANIM.since = el => {
-  el.innerHTML = '<div class="big" style="place-items:start center;padding-top:16%"><div><small>Since cross</small><b class="up-t"></b></div></div>';
-  const b = el.querySelector('b'), W = 400, H = 300, s = svgEl(W, H); s.style.position = 'absolute'; s.style.inset = '0'; el.appendChild(s);
-  const CY = 7000; const path = []; let v = 0; for (let i = 0; i <= 60; i++) { v += (rnd() - .3) * .25; path.push(Math.max(0, v)); }
+  const [W, H] = size(el);
+  el.innerHTML = '<div class="bignum r t"><small>Since cross</small><b class="up-t"></b></div>';
+  const b = el.querySelector('b'), s = svgEl(W, H); el.appendChild(s);
+  const CY = 8000, N = 80, path = []; let v = 0; for (let i = 0; i <= N; i++) { v += (rnd() - .3) * .22; path.push(Math.max(0, v)); }
+  const mx = Math.max(...path) || 1, X = i => 34 + i * (W - 68) / N, Y = q => H - 50 - q / mx * (H * .42);
   return now => {
-    const k = (now % CY) / CY, n = Math.max(2, Math.floor(eout(Math.min(1, k / .8)) * 60)), cur = path[n] + Math.sin(now / 400) * .03;
-    b.textContent = pct(cur);
-    const mx = Math.max(...path) || 1, X = i => 40 + i * 5.33, Y = q => 250 - q / mx * 90;
+    const k = (now % CY) / CY, n = Math.max(2, Math.floor(eout(Math.min(1, k / .8)) * N));
+    b.textContent = pct(path[n] + Math.sin(now / 400) * .03);
     const pts = path.slice(0, n + 1).map((q, i) => (i ? 'L' : 'M') + X(i).toFixed(1) + ' ' + Y(q).toFixed(1)).join('');
-    s.innerHTML = `<line x1="40" x2="360" y1="250" y2="250" stroke="#262626" stroke-dasharray="3 4"/><path d="${pts}" fill="none" stroke="#3ddc97" stroke-width="2"/><circle cx="${X(n)}" cy="${Y(path[n])}" r="4" fill="#3ddc97"/><circle cx="40" cy="250" r="3.5" fill="#fff"/>`;
+    s.innerHTML = `<line x1="34" x2="${W - 34}" y1="${H - 50}" y2="${H - 50}" stroke="#262626" stroke-dasharray="3 4"/><path d="${pts}L${X(n).toFixed(1)} ${H - 50}L34 ${H - 50}Z" fill="rgba(61,220,151,.05)"/><path d="${pts}" fill="none" stroke="#3ddc97" stroke-width="2"/><circle cx="${X(n)}" cy="${Y(path[n])}" r="4.5" fill="#3ddc97"/><circle cx="34" cy="${H - 50}" r="4" fill="#fff"/>`;
   };
 };
 
-/* 03 · crossovers agree one by one */
+/* ---------- 03 · crossovers agree one by one ---------- */
 ANIM.agree = el => {
   el.innerHTML = '<div class="agree"><div><i class="d"></i>EMA × BB</div><div><i class="d"></i>MACD × Zero</div><div><i class="d"></i>RSI × Midline</div><div class="all">All agree</div></div>';
   const rs = [...el.querySelectorAll('.agree div')]; let st = -1;
@@ -494,94 +748,78 @@ ANIM.agree = el => {
     rs.forEach((r, i) => r.classList.toggle('ok', k >= (i + 1) * 2 && k < 11)); };
 };
 
-/* 03 · EMA length changes and the line reshapes */
+/* ---------- 03 · EMA length changes and the line reshapes ---------- */
 ANIM.tune = el => {
-  el.innerHTML = '<div class="big" style="place-items:start;padding:24px 28px"><div style="text-align:left"><small>EMA length</small><b></b></div></div>';
-  const b = el.querySelector('b'), W = 400, H = 300, s = svgEl(W, H); s.style.position = 'absolute'; s.style.inset = '0'; el.appendChild(s);
-  const pr = []; for (let i = 0; i < 70; i++) pr.push(150 + Math.sin(i / 6) * 40 + Math.sin(i / 2.3) * 14 + (rnd() - .5) * 12);
+  const [W, H] = size(el);
+  el.innerHTML = '<div class="bignum r t"><small>EMA length</small><b></b></div>';
+  const b = el.querySelector('b'), s = svgEl(W, H); el.appendChild(s);
+  const N = 90, pr = []; for (let i = 0; i < N; i++) pr.push(Math.sin(i / 7) * 1 + Math.sin(i / 2.6) * .35 + (rnd() - .5) * .3);
   const emaA = n => { const o = []; let e = pr[0]; for (const v of pr) { e += (v - e) * 2 / (n + 1); o.push(e); } return o; };
   const L = [5, 9, 14, 21, 9]; let li = 0, from = emaA(5), to = from, t0 = 0, nShow = 5, nFrom = 5;
-  const X = i => 30 + i * 340 / 69;
+  const X = i => 34 + i * (W - 68) / (N - 1), Y = v => H * .7 - v * H * .1;
   return now => {
     if (!t0) t0 = now;
     if (now - t0 > 2200) { t0 = now; li = (li + 1) % L.length; from = to; nFrom = nShow; to = emaA(L[li]); }
     const k = eio(Math.min(1, (now - t0) / 700)), cur = from.map((v, i) => v + (to[i] - v) * k);
     nShow = Math.round(nFrom + (L[li] - nFrom) * k); b.textContent = nShow;
-    const p = a => a.map((v, i) => (i ? 'L' : 'M') + X(i).toFixed(1) + ' ' + (v + 60).toFixed(1)).join('');
+    const p = a => a.map((v, i) => (i ? 'L' : 'M') + X(i).toFixed(1) + ' ' + Y(v).toFixed(1)).join('');
     s.innerHTML = `<path d="${p(pr)}" fill="none" stroke="#2e2e2e" stroke-width="1.5"/><path d="${p(cur)}" fill="none" stroke="#fff" stroke-width="2"/>`;
   };
 };
 
-/* 03 · bell rings, alert slides in */
+/* ---------- 03 · bell rings, alerts stack up ---------- */
 ANIM.alert = el => {
-  el.innerHTML = `<svg class="bell" width="34" height="34" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="1.6" stroke-linecap="round"><path d="M6 8a6 6 0 1 1 12 0c0 7 3 8 3 8H3s3-1 3-8"/><path d="M10 20a2 2 0 0 0 4 0"/></svg><div class="toast"><i class="d"></i><div><span></span><small></small></div></div>`;
-  const bell = el.querySelector('.bell'), t = el.querySelector('.toast'); let st = -1, up = true;
-  const L = [['BTC', 'EMA × BB'], ['ETH', 'MACD × Zero'], ['SOL', 'Price × Cloud']]; let li = 0;
-  return now => { const k = Math.floor((now % 5000) / 5000 * 10); if (k === st) return; st = k;
-    if (k === 1) { const [s, x] = L[li++ % L.length]; up = !up; t.querySelector('.d').className = 'd ' + (up ? 'up' : 'dn');
-      t.querySelector('span').textContent = `${s} crossed ${up ? 'up ↑' : 'down ↓'}`; t.querySelector('small').textContent = `${x} · 15m`;
-      bell.classList.remove('ring'); void bell.getBBox(); bell.classList.add('ring'); }
-    if (k === 2) t.classList.add('on'); if (k === 8) t.classList.remove('on'); };
+  el.innerHTML = `<svg class="bell" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="1.5" stroke-linecap="round"><path d="M6 8a6 6 0 1 1 12 0c0 7 3 8 3 8H3s3-1 3-8"/><path d="M10 20a2 2 0 0 0 4 0"/></svg><div class="tstack"></div>`;
+  const bell = el.querySelector('.bell'), st = el.querySelector('.tstack'), items = [];
+  const L = [['BTC', 'EMA × BB', '15m'], ['ETH', 'MACD × Zero', '1h'], ['SOL', 'Price × Cloud', '4h'], ['STRK', 'RSI × Midline', '15m']]; let li = 0, last = -1e9, up = true;
+  const lay = () => items.forEach((t, i) => { t.style.transform = `translateY(${i * 14}px) scale(${1 - i * .05})`; t.style.opacity = i > 2 ? 0 : 1 - i * .3; t.style.zIndex = 10 - i; });
+  return now => {
+    if (now - last < 2800) return; last = now;
+    const [s, x, tf] = L[li++ % L.length]; up = !up;
+    const t = document.createElement('div'); t.className = 'toast';
+    t.innerHTML = `<i class="d ${up ? 'up' : 'dn'}"></i><div><span>${s} crossed ${up ? 'up ↑' : 'down ↓'}</span><small>${x} · ${tf}</small></div><time>now</time>`;
+    t.style.transform = 'translateY(-26px)'; t.style.opacity = 0; st.prepend(t); items.unshift(t);
+    if (items.length > 4) items.pop().remove();
+    bell.classList.remove('ring'); void bell.getBBox(); bell.classList.add('ring');
+    requestAnimationFrame(() => requestAnimationFrame(lay));
+  };
 };
 
-/* 04 · pick a crossover */
+/* ---------- 04 · pick a crossover ---------- */
 ANIM.pick = el => {
   el.innerHTML = [0, 1, 2].map(i => `<div class="mt" style="left:${10 + i * 28}%"><i class="on"></i>${tileSVG(DEFS[[0, 1, 4][i]])}<em>${DEFS[[0, 1, 4][i]].name}</em></div>`).join('') + `<div class="cur">${cursorSVG}</div>`;
   const ts = el.querySelectorAll('.mt'), c = el.querySelector('.cur'); let st = -1;
   return now => { const k = Math.floor((now % 7000) / 7000 * 14); if (k === st) return; st = k;
-    if (k === 0) { ts.forEach(t => t.classList.remove('act')); c.style.left = '50%'; c.style.top = '88%'; }
-    if (k === 2) { c.style.left = '24%'; c.style.top = '50%'; }
+    if (k === 0) { ts.forEach(t => t.classList.remove('act')); c.style.left = '50%'; c.style.top = '90%'; }
+    if (k === 2) { c.style.left = '24%'; c.style.top = '56%'; }
     if (k === 4) { c.classList.add('down'); setTimeout(() => { c.classList.remove('down'); ts[0].classList.add('act'); }, 150); }
-    if (k === 6) { c.style.left = '80%'; c.style.top = '50%'; }
+    if (k === 6) { c.style.left = '80%'; c.style.top = '56%'; }
     if (k === 8) { c.classList.add('down'); setTimeout(() => { c.classList.remove('down'); ts[2].classList.add('act'); }, 150); }
-    if (k === 10) { c.style.left = '70%'; c.style.top = '88%'; } };
+    if (k === 10) { c.style.left = '70%'; c.style.top = '90%'; } };
 };
 
-/* 04 · pick a timeframe */
+/* ---------- 04 · pick a timeframe ---------- */
 ANIM.tf = el => {
   const T = ['1m', '5m', '15m', '1h', '4h'];
   el.innerHTML = `<div class="seg"><i class="sl"></i>${T.map(t => `<span>${t}</span>`).join('')}</div>`;
   const sl = el.querySelector('.sl'), sp = el.querySelectorAll('.seg span'); const seq = [0, 1, 2, 3, 2]; let st = -1;
   return now => { const k = Math.floor((now % 7500) / 1500); if (k === st) return; st = k; const i = seq[k];
-    sl.style.transform = `translateX(${i * 44}px)`; sp.forEach((s, j) => s.classList.toggle('on', j === i)); };
+    sl.style.transform = `translateX(${i * 48}px)`; sp.forEach((s, j) => s.classList.toggle('on', j === i)); };
 };
 
-/* 04 · who just crossed */
+/* ---------- 04 · who just crossed ---------- */
 ANIM.who = el => {
-  el.innerHTML = `<svg viewBox="0 0 400 300" style="position:absolute;inset:0;width:100%;height:100%"><circle class="rg" cx="0" cy="0" r="6" fill="none" stroke="#3ddc97" stroke-width="1.25"/></svg>
-    <div class="crow" style="top:calc(50% - 20px)"><i class="d up"></i><span>STRK<span class="nb">NEW</span></span><span class="pill up">0m 00s</span></div>`;
+  const [W, H] = size(el);
+  el.innerHTML = `<svg viewBox="0 0 ${W} ${H}"><circle class="rg" cx="0" cy="0" r="6" fill="none" stroke="#3ddc97" stroke-width="1.25"/></svg>
+    <div class="crow" style="top:calc(56% - 21px)"><i class="d up"></i><span>STRK<span class="nb">NEW</span></span><span class="pill up">0m 00s</span></div>`;
   const r = el.querySelector('.crow'), ring = el.querySelector('.rg'); let t0 = 0;
   return now => { if (!t0) t0 = now; const k = (now - t0) % 6000;
     r.classList.toggle('on', k > 400 && k < 5600);
     r.lastElementChild.textContent = age(Math.max(0, (k - 400) / 1000));
     const box = el.getBoundingClientRect(), d = r.querySelector('.d').getBoundingClientRect();
-    ring.setAttribute('cx', ((d.left + 3 - box.left) / box.width * 400).toFixed(1)); ring.setAttribute('cy', ((d.top + 3 - box.top) / box.height * 300).toFixed(1));
-    const a = Math.max(0, ((k - 400) % 1600) / 1600); ring.setAttribute('r', (4 + a * 18).toFixed(1)); ring.setAttribute('stroke-opacity', k > 400 && k < 5600 ? ((1 - a) * .6).toFixed(2) : 0); };
+    ring.setAttribute('cx', (d.left + 3 - box.left).toFixed(1)); ring.setAttribute('cy', (d.top + 3 - box.top).toFixed(1));
+    const a = Math.max(0, ((k - 400) % 1600) / 1600); ring.setAttribute('r', (4 + a * 20).toFixed(1)); ring.setAttribute('stroke-opacity', k > 400 && k < 5600 ? ((1 - a) * .6).toFixed(2) : 0); };
 };
-
-/* crossover cards (direction C) */
-const xg = document.getElementById('xgrid'), SC = 1.09, CC = 11000;
-for (const D of DEFS) {
-  const c = document.createElement('div'); c.className = 'xc';
-  const pts = []; for (let x = 44; x <= 276; x += D.step || 2) pts.push([x, D.main(x)]);
-  const cx = 160 + (D.node[0] - 160) * SC, cy = 120 + (D.node[1] - 120) * SC;
-  c.innerHTML = `<div class="art"><svg viewBox="0 25 320 200"><defs><pattern id="hatch-${D.id}" width="8" height="8" patternUnits="userSpaceOnUse" patternTransform="rotate(45)"><line x1="0" y1="0" x2="0" y2="8" stroke="#262626"/></pattern></defs>
-    <g class="sc" transform="translate(160 120) scale(${SC}) translate(-160 -120)">${D.stat || ''}${D.dyn ? D.dyn.call(D, y => y, D.main).replace('url(#hatch)', `url(#hatch-${D.id})`) : ''}
-    <path d="${pd(pts)}" fill="none" stroke="#232323" stroke-width="1.5"/><path class="lit" d="${pd(pts)}" fill="none" stroke="#fff" stroke-width="1.5" stroke-linecap="round" pathLength="1"/></g>
-    <circle class="ring" cx="${cx}" cy="${cy.toFixed(1)}" r="4" fill="none" stroke="#3ddc97" stroke-width="1.25" stroke-opacity="0"/><circle class="node" cx="${cx}" cy="${cy.toFixed(1)}" r="3.5" fill="#2a2a2a"/></svg></div>
-    <div class="t"><h4>${D.name}</h4><p>${D.desc}</p></div>`;
-  xg.appendChild(c);
-  const lit = c.querySelector('.lit'), ring = c.querySelector('.ring'), node = c.querySelector('.node'), off = rnd() * CC; let fired = -1;
-  reg(c, now => {
-    const k = ((now + off) % CC) / CC, a = eio(Math.min(1, k / .45)), b = eio(Math.max(0, (k - .6) / .35));
-    lit.setAttribute('stroke-dasharray', `${Math.max(0, a - b).toFixed(4)} 2`); lit.setAttribute('stroke-dashoffset', (-b).toFixed(4));
-    const nx = D.node[0], hx = 44 + a * 232, tx = 44 + b * 232;
-    if (k < .02) fired = -1; else if (fired < 0 && hx >= nx) fired = now;
-    const on = fired >= 0 && tx < nx, rk = on ? Math.min(1, (now - fired) / 3600) : 0;
-    node.setAttribute('fill', on ? '#3ddc97' : '#2a2a2a');
-    ring.setAttribute('r', (4 + rk * 16).toFixed(1)); ring.setAttribute('stroke-opacity', on ? ((1 - rk) * .6).toFixed(3) : 0);
-  });
-}
 
 /* stats count up when seen */
 const cio = new IntersectionObserver(es => es.forEach(e => { if (!e.isIntersecting) return; cio.unobserve(e.target);
