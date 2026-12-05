@@ -6,6 +6,6 @@ Scans every Binance USDⓈ-M perpetual futures pair for EMA 5 crossing the Bolli
 - Red dot: EMA crossed below
 - Timer: how long it has stayed on that side
 
-Live: https://lupaleptic.github.io/crossover/
+Live: https://lupaleptic.github.io/Crossover/
 
 Runs entirely in the browser using Binance's public futures API. Not financial advice.
