@@ -2,7 +2,7 @@
 <html lang="en">
 <head>
 <meta charset="utf-8">
-<meta name="build" content="b17">
+<meta name="build" content="b18">
 <script>
 // fetch a fresh copy; if it is a newer build than this one, refresh into it
 if (location.protocol.startsWith('http')) fetch(location.pathname, { cache: 'reload' }).then(r => r.text()).then(t => {
@@ -191,7 +191,8 @@ button{cursor:pointer}
 .lg{display:flex;flex-wrap:wrap;gap:6px 26px;color:var(--mute);font-size:13.5px}
 .lg span{display:inline-flex;align-items:center;gap:10px;white-space:nowrap}
 .lg i{display:inline-block;width:20px;height:2px;background:#f2f2f2;border-radius:0}
-.lg i.dash{background:repeating-linear-gradient(90deg,#8a8a8a 0 3px,transparent 3px 6px);height:1.5px}
+.lg i.dash{background:repeating-linear-gradient(90deg,var(--c,#8a8a8a) 0 3px,transparent 3px 6px);height:1.5px}
+.lg .pair{display:inline-flex;gap:6px 18px;flex-wrap:wrap}
 .dl{display:grid;gap:0}
 .dl div{display:flex;align-items:baseline;justify-content:space-between;gap:12px;padding:11px 0;font-size:15.5px}
 .dl div span em{font-style:normal;color:var(--mute);margin-left:8px}
@@ -399,7 +400,7 @@ body{font-weight:400;letter-spacing:.01em}
             <div class="rt"><small>Price</small><b id="dPrice">–</b></div>
           </div>
           <div class="chart" id="dChart"><svg id="dSvg" aria-hidden="true"></svg></div>
-          <div class="lg"><span><i></i><span id="dLa">–</span></span><span><i class="dash"></i><span id="dLb">–</span></span></div>
+          <div class="lg" id="dLg"></div>
         </section>
         <section class="pnl">
           <h3>Signal details</h3>
@@ -533,10 +534,10 @@ const macdLine = (d, p) => { const f = ema(d.c, p.fast), s = ema(d.c, p.slow); r
 // The two lines each crossover compares, for the detail chart (solid = a, dashed = b)
 const LINES = {
   emaBb: (d, p) => ({ a: ema(d.c, p.fast), b: sma(d.c, p.mid), an: `EMA ${p.fast}`, bn: 'BB mid', px: true }),
-  macd0: (d, p) => { const m = macdLine(d, p); return { a: m, b: m.map(x => isNaN(x) ? NaN : 0), an: 'MACD', bn: 'Zero', px: false }; },
+  macd0: (d, p) => { const m = macdLine(d, p); return { a: m, b: m.map(x => isNaN(x) ? NaN : 0), an: 'MACD', bn: 'Zero', px: false, bFixed: true }; },
   macdSig: (d, p) => { const m = macdLine(d, p); return { a: m, b: ema(m, p.sig), an: 'MACD', bn: 'Signal', px: false }; },
   emaX: (d, p) => ({ a: ema(d.c, p.fast), b: ema(d.c, p.slow), an: `EMA ${p.fast}`, bn: `EMA ${p.slow}`, px: true }),
-  rsi: (d, p) => { const r = rsi(d.c, p.len); return { a: r, b: r.map(x => isNaN(x) ? NaN : p.level), an: 'RSI', bn: `Level ${p.level}`, px: false }; },
+  rsi: (d, p) => { const r = rsi(d.c, p.len); return { a: r, b: r.map(x => isNaN(x) ? NaN : p.level), an: 'RSI', bn: `Level ${p.level}`, px: false, bFixed: true }; },
   st: (d, p) => ({ a: d.c, b: supertrend(d.h, d.l, d.c, p.len, p.mult).line, an: 'Price', bn: 'Supertrend', px: true }),
   stoch: (d, p) => { const s = stochRsi(d.c, p.len, p.sto, p.k, p.d); return { a: s.k, b: s.d, an: '%K', bn: '%D', px: false }; },
   vwap: d => ({ a: d.c, b: vwap(d), an: 'Price', bn: 'VWAP', px: true }),
@@ -888,7 +889,7 @@ function paintDetail() {
   // signal = closed candles (a); chart and price = closed + the live candle (f)
   const fk = s.kl, f = toD(fk);
   const fl = f.c.length - 1;
-  const id = sel[0], L = LINES[id](f, params[id]);
+  const PL = sel.map(id => ({ id, L: LINES[id](f, params[id]) }));
   const st = a.state, col = st === 'up' ? 'up-t' : st === 'dn' ? 'dn-t' : 'mute';
   const price = f.c[fl], crossPx = a.d.c[a.i], sinceChg = (price - crossPx) / crossPx * 100;
   // previous run: from the cross before this one, to this cross
@@ -926,11 +927,21 @@ function paintDetail() {
   // chart window: from just before the cross to now (max 80 candles, min 14)
   let from = Math.max(0, a.i - 1);
   from = Math.min(from, fl - 13); from = Math.max(from, fl - 79, 0);
-  const A = L.a.slice(from, fl + 1), B = L.b.slice(from, fl + 1), T = fk.slice(from, fl + 1).map(x => +x[0]);
-  dData = { A, B, T, sym: dShown };
-  const la = A[A.length - 1], lb = B[B.length - 1];
-  tween($d('dLa'), la, v => `${L.an} ${fmtLine(v, L.px)}`);
-  tween($d('dLb'), lb, v => `${L.bn} ${fmtLine(v, L.px)}`);
+  // one solid + one dashed line per active crossover; price lines share a scale, each oscillator gets its own
+  const T = fk.slice(from, fl + 1).map(x => +x[0]);
+  const S = PL.map(({ id, L }) => ({ a: L.a.slice(from, fl + 1), b: L.b.slice(from, fl + 1), scale: L.px ? 'px' : id }));
+  dData = { S, T, sym: dShown };
+  const lg = $d('dLg'), lgKey = sel.join() + '|' + sel.map(id => JSON.stringify(params[id])).join();
+  if (lg._key !== lgKey) {
+    lg._key = lgKey;
+    lg.innerHTML = PL.map(({ L }, i) => { const c = LINE_C[i % LINE_C.length];
+      return `<span class="pair"><span><i style="background:${c[0]}"></i><span data-l="a${i}">–</span></span><span><i class="dash" style="--c:${c[1]}"></i><span data-l="b${i}">–</span></span></span>`; }).join('');
+  }
+  PL.forEach(({ L }, i) => {
+    const A = S[i].a, B = S[i].b;
+    tween(lg.querySelector(`[data-l="a${i}"]`), A[A.length - 1], v => `${L.an} ${fmtLine(v, L.px)}`);
+    tween(lg.querySelector(`[data-l="b${i}"]`), B[B.length - 1], v => L.bFixed ? L.bn : `${L.bn} ${fmtLine(v, L.px)}`);
+  });
   paintLive();
   drawChart(fresh);
 }
@@ -940,37 +951,45 @@ let cShow = null, cAnim = 0;
 function drawChart(snap) {
   const svg = $d('dSvg'); if (!dData || !det.isConnected) return;
   const W = svg.clientWidth, H = svg.clientHeight; if (!W || !H) return;
-  const { A, B, T } = dData, n = A.length;
-  const vals = [...A, ...B].filter(v => !isNaN(v));
-  let lo = Math.min(...vals), hi = Math.max(...vals); const pad = (hi - lo || Math.abs(hi) || 1) * .08; lo -= pad; hi += pad;
-  const X = i => 8 + i / (n - 1) * (W - 16), Y = v => 6 + (1 - (v - lo) / (hi - lo)) * (H - 26);
-  const pts = arr => arr.map((v, i) => isNaN(v) ? null : [T[i], X(i), Y(v)]).filter(Boolean);
-  const tgt = { a: pts(A), b: pts(B) };
+  const { S, T } = dData, n = T.length;
+  const rng = {};
+  S.forEach(s => { (rng[s.scale] = rng[s.scale] || []).push(...s.a, ...s.b); });
+  for (const k in rng) {
+    const vals = rng[k].filter(v => !isNaN(v));
+    let lo = Math.min(...vals), hi = Math.max(...vals); const pad = (hi - lo || Math.abs(hi) || 1) * .08; rng[k] = [lo - pad, hi + pad];
+  }
+  const X = i => 8 + i / (n - 1) * (W - 16), Y = (k, v) => { const [lo, hi] = rng[k]; return 6 + (1 - (v - lo) / (hi - lo)) * (H - 26); };
+  const pts = (arr, k) => arr.map((v, i) => isNaN(v) ? null : [T[i], X(i), Y(k, v)]).filter(Boolean);
+  const tgt = {}; S.forEach((s, i) => { tgt['a' + i] = pts(s.a, s.scale); tgt['b' + i] = pts(s.b, s.scale); });
+  const keys = Object.keys(tgt);
   cancelAnimationFrame(cAnim);
   if (snap === true || !cShow || cShow.sym !== dData.sym || cShow.W !== W || cShow.H !== H) {
-    cShow = { ...tgt, sym: dData.sym, W, H }; svgChart(svg, W, H, tgt.a, tgt.b); return;
+    cShow = { ...tgt, sym: dData.sym, W, H }; svgChart(svg, W, H, tgt); return;
   }
   // from where each point is shown now to its target; new points grow out of the old end
   const plan = l => {
-    const old = cShow[l], at = new Map(old.map(p => [p[0], p])), end = old[old.length - 1];
+    const old = cShow[l] || [], at = new Map(old.map(p => [p[0], p])), end = old[old.length - 1];
     const items = tgt[l].map(p => { const s = at.get(p[0]) || end || p; return [p[0], s[1], s[2], p[1], p[2]]; });
     const common = tgt[l].find(p => at.has(p[0])), dx = common ? common[1] - at.get(common[0])[1] : 0;
     const first = tgt[l].length ? tgt[l][0][0] : Infinity;
     const gone = old.filter(p => p[0] < first).map(p => [p[0], p[1], p[2], p[1] + dx, p[2]]);
     return { items, gone };
   };
-  const pa = plan('a'), pb = plan('b'), t0 = performance.now(), sym = dData.sym;
+  const pl = Object.fromEntries(keys.map(k => [k, plan(k)])), t0 = performance.now(), sym = dData.sym;
   const lerp = (arr, e) => arr.map(q => [q[0], q[1] + (q[3] - q[1]) * e, q[2] + (q[4] - q[2]) * e]);
   const step = now => {
     const k = Math.min(1, (now - t0) / 450), e = ease(k);
-    const ia = lerp(pa.items, e), ib = lerp(pb.items, e);
-    cShow = { a: ia, b: ib, sym, W, H };
-    svgChart(svg, W, H, k < 1 ? [...lerp(pa.gone, e), ...ia] : ia, k < 1 ? [...lerp(pb.gone, e), ...ib] : ib);
+    const shown = {}, drawn = {};
+    for (const key of keys) { const it = lerp(pl[key].items, e); shown[key] = it; drawn[key] = k < 1 ? [...lerp(pl[key].gone, e), ...it] : it; }
+    cShow = { ...shown, sym, W, H };
+    svgChart(svg, W, H, drawn);
     if (k < 1) cAnim = requestAnimationFrame(step);
   };
   cAnim = requestAnimationFrame(step);
 }
-function svgChart(svg, W, H, pa, pb) {
+// line shades per crossover: [solid, dashed]
+const LINE_C = [['#f2f2f2', '#8a8a8a'], ['#b0b0b0', '#6e6e6e'], ['#767676', '#525252']];
+function svgChart(svg, W, H, lines) {
   // smooth curve through the points (Catmull-Rom as cubic Béziers)
   const smooth = (p, move = true) => {
     if (!p.length) return '';
@@ -982,20 +1001,22 @@ function svgChart(svg, W, H, pa, pb) {
     }
     return d;
   };
-  const path = p => smooth(p);
-  const area = pa.length && pb.length ? smooth(pa) + smooth([...pb].reverse(), false) + 'Z' : '';
-  const base = H - 20, ea = pa[pa.length - 1], eb = pb[pb.length - 1];
+  const n = Object.keys(lines).length / 2, base = H - 20;
+  let body = '', dots = '';
+  // hatch between the pair only when one crossover is shown, so combined charts stay readable
+  if (n === 1 && lines.a0.length && lines.b0.length) body += `<path d="${smooth(lines.a0)}${smooth([...lines.b0].reverse(), false)}Z" fill="url(#hatch)" fill-rule="evenodd"/>`;
+  for (let i = n - 1; i >= 0; i--) {
+    const [ca, cb] = LINE_C[i % LINE_C.length], pa = lines['a' + i], pb = lines['b' + i], ea = pa[pa.length - 1], eb = pb[pb.length - 1];
+    body += `<path d="${smooth(pb)}" fill="none" stroke="${cb}" stroke-width="1.5" stroke-dasharray="3 3"/><path d="${smooth(pa)}" fill="none" stroke="${ca}" stroke-width="${i ? 1.75 : 2}" stroke-linejoin="round"/>`;
+    if (eb) dots += `<circle cx="${eb[1].toFixed(1)}" cy="${eb[2].toFixed(1)}" r="3.5" fill="${cb}"/>`;
+    if (ea) dots += `<circle cx="${ea[1].toFixed(1)}" cy="${ea[2].toFixed(1)}" r="${i ? 4 : 5}" fill="${ca}"/>`;
+  }
   svg.innerHTML = `<defs><pattern id="hatch" width="7" height="7" patternUnits="userSpaceOnUse" patternTransform="rotate(45)"><line x1="0" y1="0" x2="0" y2="7" stroke="#3a3a3a" stroke-width="1"/></pattern>
     <clipPath id="cclip"><rect x="8" y="0" width="${W}" height="${H}"/></clipPath></defs>
     <line x1="8" x2="${W - 8}" y1="${(base * .34).toFixed(1)}" y2="${(base * .34).toFixed(1)}" stroke="#262626" stroke-dasharray="1 5"/>
     <line x1="8" x2="${W - 8}" y1="${(base * .67).toFixed(1)}" y2="${(base * .67).toFixed(1)}" stroke="#262626" stroke-dasharray="1 5"/>
     <line x1="8" x2="${W - 8}" y1="${base}" y2="${base}" stroke="#2a2a2a"/>
-    <g clip-path="url(#cclip)">
-    ${area ? `<path d="${area}" fill="url(#hatch)" fill-rule="evenodd"/>` : ''}
-    <path d="${path(pb)}" fill="none" stroke="#8a8a8a" stroke-width="1.5" stroke-dasharray="3 3"/>
-    <path d="${path(pa)}" fill="none" stroke="#f2f2f2" stroke-width="2" stroke-linejoin="round"/>
-    ${eb ? `<circle cx="${eb[1].toFixed(1)}" cy="${eb[2].toFixed(1)}" r="3.5" fill="#8a8a8a"/>` : ''}
-    ${ea ? `<circle cx="${ea[1].toFixed(1)}" cy="${ea[2].toFixed(1)}" r="5" fill="#f2f2f2"/>` : ''}</g>`;
+    <g clip-path="url(#cclip)">${body}${dots}</g>`;
 }
 const chartRO = new ResizeObserver(() => drawChart(true)); chartRO.observe(det.querySelector('#dChart'));
 $('rows').addEventListener('click', e => {
