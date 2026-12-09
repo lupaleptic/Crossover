@@ -62,7 +62,7 @@ def check(c, now):
     sd = (sum((x - b[-1]) ** 2 for x in close[-20:]) / 20) ** .5 or 1e-12
     n = min(48, len(a) - 21)
     return {'coin': base, 'dir': 'up' if last else 'down', 'price': close[-1], 'chg24h': round(chg, 2),
-            'vol': float(c.get('turnoverOf24h') or 0), 'at': time.strftime('%H:%M UTC', time.gmtime((k[-1][0] + HOUR) / 1000)),
+            'vol': float(c.get('turnoverOf24h') or 0), 'at': time.strftime('%H:%M Dubai', time.gmtime((k[-1][0] + HOUR) / 1000 + 4 * 3600)),
             # extras used to pick: cross strength in ATRs, BB mid slope, where price sits in the band (0 = mid, ±1 = band),
             # whether the previous close was on the other side of the mid, side flips in 48h, cross-candle volume vs 20h average
             'gap': round((a[-1] - b[-1]) / atr, 3), 'slope': round((b[-1] - b[-4]) / atr, 3),
@@ -71,19 +71,22 @@ def check(c, now):
             'volx': round(vol[-1] / (sum(vol[-21:-1]) / 20 or 1e-12), 2)}
 
 
-def picks(hits):
-    """Two picks among low-cap pairs whose price has just entered the band zone on the side of the cross.
-    KuCoin gives no market cap, so 24h turnover stands in for it: $150k to $8M."""
-    out = []
+def picks(hits, n=5):
+    """Five picks among low-cap pairs whose price has just entered the band zone on the side of the cross.
+    KuCoin gives no market cap, so 24h turnover stands in for it: $150k to $8M. When fewer than five pass,
+    the rest are filled from the other crosses that sit inside the band on their side, best score first."""
+    strict, loose = [], []
     for h in hits:
         sgn = 1 if h['dir'] == 'up' else -1
         z = h['band'] * sgn
-        if not (150e3 <= h['vol'] <= 8e6 and h['fresh'] and 0 < z <= .7 and h['flips'] <= 2):
+        if not (h['vol'] >= 100e3 and 0 < z <= 1):
             continue
         sc = h['gap'] * sgn + .25 * min(h['volx'], 3) - .35 * h['flips'] + .5 * h['slope'] * sgn
-        out.append({'coin': h['coin'], 'side': 'Long' if sgn > 0 else 'Short', 'score': round(sc, 2),
+        ok = 150e3 <= h['vol'] <= 8e6 and h['fresh'] and z <= .7 and h['flips'] <= 2
+        (strict if ok else loose).append({'coin': h['coin'], 'side': 'Long' if sgn > 0 else 'Short', 'score': round(sc, 2),
                     'call': 'Strong' if sc >= .9 else 'Moderate' if sc >= .45 else 'Weak'})
-    return sorted(out, key=lambda p: -p['score'])[:2]
+    best = lambda l: sorted(l, key=lambda p: -p['score'])
+    return (best(strict) + best(loose))[:n]
 
 
 def main():
@@ -94,7 +97,7 @@ def main():
     with ThreadPoolExecutor(8) as ex:
         hits = [h for h in ex.map(lambda c: check(c, now), cs) if h]
     hits.sort(key=lambda h: -h['vol'])
-    json.dump({'checked': len(cs), 'candle_close': time.strftime('%Y-%m-%d %H:%M UTC', time.gmtime(now / 1000)), 'picks': picks(hits), 'crosses': hits}, sys.stdout, indent=1)
+    json.dump({'checked': len(cs), 'candle_close': time.strftime('%Y-%m-%d %H:%M Dubai', time.gmtime(now / 1000 + 4 * 3600)), 'picks': picks(hits), 'crosses': hits}, sys.stdout, indent=1)
 
 
 if __name__ == '__main__':
